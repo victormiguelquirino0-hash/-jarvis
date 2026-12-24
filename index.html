@@ -8,6 +8,7 @@
 body{background:#0d1117;color:#fff;font-family:sans-serif;text-align:center;padding:30px}
 button{font-size:20px;padding:16px 24px;margin:8px;border-radius:40px;border:0;background:#2f81f7;color:#fff}
 #texto{margin-top:24px;font-size:18px;line-height:1.4}
+#erro{margin-top:16px;font-size:13px;color:#f85149;word-break:break-word}
 .pequeno{font-size:14px;background:#30363d}
 </style>
 </head>
@@ -18,10 +19,12 @@ button{font-size:20px;padding:16px 24px;margin:8px;border-radius:40px;border:0;b
 <br>
 <button class="pequeno" onclick="configurar()">Configurar chave</button>
 <p id="texto">Toque em qualquer lugar para eu acordar.</p>
+<p id="erro"></p>
 <script>
 let historico = [];
 let acordou = false;
 let vozEscolhida = null;
+const MODELOS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
 
 function escolherVoz(){
   const vozes = speechSynthesis.getVoices().filter(v => v.lang.startsWith("pt"));
@@ -30,15 +33,13 @@ function escolherVoz(){
 speechSynthesis.onvoiceschanged = escolherVoz;
 escolherVoz();
 
-function falar(t, depois){
+function falar(t){
   texto.textContent = t;
   speechSynthesis.cancel();
   const f = new SpeechSynthesisUtterance(t);
   f.lang = "pt-BR";
-  f.rate = 1.0;
   f.pitch = 0.9;
   if(vozEscolhida) f.voice = vozEscolhida;
-  if(depois) f.onend = depois;
   speechSynthesis.speak(f);
 }
 
@@ -46,6 +47,7 @@ function configurar(){
   const c = prompt("Cole aqui a sua chave do Gemini:");
   if(c){
     localStorage.setItem("chave", c.trim());
+    erro.textContent = "";
     falar("Chave guardada, senhor.");
   }
 }
@@ -63,23 +65,38 @@ function ouvir(){
 
 async function responder(pergunta){
   texto.textContent = "Pensando...";
+  erro.textContent = "";
   const chave = localStorage.getItem("chave");
   if(!chave) return falar("Preciso da sua chave. Toque em Configurar chave.");
   historico.push({role:"user", parts:[{text:pergunta}]});
-  try{
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + chave;
-    const corpo = {
-      systemInstruction:{parts:[{text:"Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, de forma educada, direta e com um toque de humor. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Chame o Victor de senhor às vezes."}]},
-      contents: historico
-    };
-    const resp = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
-    const d = await resp.json();
-    const resposta = d.candidates[0].content.parts[0].text;
-    historico.push({role:"model", parts:[{text:resposta}]});
-    falar(resposta);
-  }catch(e){
-    falar("Não consegui falar com o Gemini. Confira a chave.");
+  const corpo = {
+    systemInstruction:{parts:[{text:"Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, de forma educada, direta e com um toque de humor. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Chame o Victor de senhor às vezes."}]},
+    contents: historico
+  };
+  let ultimoErro = "";
+  for(const modelo of MODELOS){
+    try{
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelo + ":generateContent";
+      const resp = await fetch(url,{
+        method:"POST",
+        headers:{"Content-Type":"application/json","x-goog-api-key":chave},
+        body:JSON.stringify(corpo)
+      });
+      const d = await resp.json();
+      if(!resp.ok){
+        ultimoErro = modelo + ": " + ((d.error && d.error.message) || resp.status);
+        continue;
+      }
+      const resposta = d.candidates[0].content.parts[0].text;
+      historico.push({role:"model", parts:[{text:resposta}]});
+      return falar(resposta);
+    }catch(e){
+      ultimoErro = modelo + ": " + e.message;
+    }
   }
+  historico.pop();
+  erro.textContent = ultimoErro;
+  falar("Não consegui falar com o Gemini.");
 }
 
 function tempo(){
