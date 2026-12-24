@@ -24,7 +24,7 @@ button{font-size:20px;padding:16px 24px;margin:8px;border-radius:40px;border:0;b
 let historico = [];
 let acordou = false;
 let vozEscolhida = null;
-const MODELOS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+const MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
 const PERSONA = "Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, de forma educada, direta e com um toque de humor. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Chame o Victor de senhor às vezes.";
 
 function escolherVoz(){
@@ -70,7 +70,7 @@ async function responder(pergunta){
   const chave = localStorage.getItem("chave_groq");
   if(!chave) return falar("Preciso da sua chave. Toque em Configurar chave.");
   historico.push({role:"user", content:pergunta});
-  let ultimoErro = "";
+  let erros = [];
   for(const modelo of MODELOS){
     try{
       const resp = await fetch("https://api.groq.com/openai/v1/chat/completions",{
@@ -83,18 +83,18 @@ async function responder(pergunta){
       });
       const d = await resp.json();
       if(!resp.ok){
-        ultimoErro = modelo + ": " + ((d.error && d.error.message) || resp.status);
+        erros.push(modelo + ": " + ((d.error && d.error.message) || resp.status));
         continue;
       }
       const resposta = d.choices[0].message.content;
       historico.push({role:"assistant", content:resposta});
       return falar(resposta);
     }catch(e){
-      ultimoErro = modelo + ": " + e.message;
+      erros.push(modelo + ": " + e.message);
     }
   }
   historico.pop();
-  erro.textContent = ultimoErro;
+  erro.textContent = erros.join(" | ");
   falar("Não consegui falar com o Groq.");
 }
 
