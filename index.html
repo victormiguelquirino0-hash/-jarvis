@@ -6,64 +6,143 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Jarvis</title>
 <style>
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid #21262d}
-header h1{font-size:18px;letter-spacing:5px;margin:0}
-#status{font-size:11px;color:#8b949e;text-align:center}
-#menuBtn{background:none;border:0;color:#e6edf3;font-size:26px;padding:4px 8px;line-height:1}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.msg{max-width:84%;padding:11px 15px;border-radius:20px;font-size:16px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
-.eu{align-self:flex-end;background:#2f81f7;color:#fff;border-bottom-right-radius:6px}
-.jarvis{align-self:flex-start;background:#21262d;border-bottom-left-radius:6px}
-.sistema{align-self:center;background:none;color:#f85149;font-size:12px}
-.digitando{color:#8b949e}
-#barra{display:flex;align-items:center;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid #21262d;background:#0d1117}
-#entrada{flex:1;background:#161b22;border:1px solid #30363d;color:#e6edf3;border-radius:24px;padding:12px 16px;font-size:16px;outline:none}
-#enviar{background:none;border:0;color:#2f81f7;font-size:24px;padding:6px}
-#mic{width:58px;height:58px;border-radius:50%;border:0;background:#2f81f7;color:#fff;font-size:26px;flex-shrink:0}
-#mic.ativo{background:#da3633;animation:pulsa 1.2s infinite}
-@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(218,54,51,.6)}100%{box-shadow:0 0 0 18px rgba(218,54,51,0)}}
-#menu{position:fixed;top:0;right:0;bottom:0;width:78%;max-width:320px;background:#161b22;border-left:1px solid #30363d;transform:translateX(100%);transition:transform .25s;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;z-index:10;overflow-y:auto}
-#menu.aberto{transform:translateX(0)}
-#fundo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:9}
-#fundo.aberto{display:block}
-#menu h2{font-size:14px;color:#8b949e;margin:6px 0 12px;letter-spacing:2px}
-#menu button{display:block;width:100%;text-align:left;background:#21262d;color:#e6edf3;border:0;border-radius:12px;padding:14px 16px;margin-bottom:8px;font-size:16px}
-#lista{font-size:12px;color:#8b949e;padding:0 16px 6px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0a0e14;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  body{display:flex;flex-direction:column}
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;
+    border-bottom:1px solid #1c2333;
+    background:rgba(10,14,20,0.92);
+    backdrop-filter:blur(12px);
+  }
+  header h1{font-size:17px;letter-spacing:6px;font-weight:500;color:#e6edf3}
+  #status{font-size:11px;color:#6e7a8a;margin-top:3px;text-align:center}
+  #menuBtn{background:none;border:0;color:#8b949e;font-size:24px;padding:4px 8px}
+
+  #chat{
+    flex:1;overflow-y:auto;padding:20px 16px;
+    display:flex;flex-direction:column;gap:14px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .msg{
+    max-width:82%;padding:12px 16px;border-radius:18px;
+    font-size:15.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;
+  }
+  .eu{
+    align-self:flex-end;
+    background:linear-gradient(135deg,#1f6feb,#2f81f7);
+    color:#fff;border-bottom-right-radius:5px;
+  }
+  .jarvis{
+    align-self:flex-start;
+    background:#161b22;border:1px solid #21262d;
+    border-bottom-left-radius:5px;
+  }
+  .sistema{align-self:center;background:none;color:#f85149;font-size:12px}
+  .digitando{color:#6e7a8a;font-style:italic}
+
+  #lista{
+    font-size:12px;color:#6e7a8a;padding:0 18px 8px;
+    text-align:center;min-height:18px;
+  }
+
+  #barra{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);
+    border-top:1px solid #1c2333;background:#0a0e14;
+  }
+  #entrada{
+    flex:1;background:#161b22;border:1px solid #30363d;
+    color:#e6edf3;border-radius:24px;padding:13px 18px;
+    font-size:16px;outline:none;
+  }
+  #entrada:focus{border-color:#2f81f7}
+  #enviar,#parar{
+    background:none;border:0;color:#2f81f7;font-size:22px;padding:6px;
+  }
+  #parar{color:#f85149;display:none}
+  #mic{
+    width:56px;height:56px;border-radius:50%;border:0;
+    background:#2f81f7;color:#fff;font-size:24px;flex-shrink:0;
+    transition:all .2s;
+  }
+  #mic.ativo{
+    background:#da3633;
+    box-shadow:0 0 0 0 rgba(218,54,51,.5);
+    animation:pulsa 1.4s infinite;
+  }
+  @keyframes pulsa{
+    0%{box-shadow:0 0 0 0 rgba(218,54,51,.55)}
+    70%{box-shadow:0 0 0 16px rgba(218,54,51,0)}
+    100%{box-shadow:0 0 0 0 rgba(218,54,51,0)}
+  }
+
+  #menu{
+    position:fixed;top:0;right:0;bottom:0;width:78%;max-width:300px;
+    background:#0d1117;border-left:1px solid #21262d;
+    transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+    padding:calc(env(safe-area-inset-top) + 20px) 18px 20px;z-index:20;overflow-y:auto;
+  }
+  #menu.aberto{transform:translateX(0)}
+  #fundo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:15}
+  #fundo.aberto{display:block}
+  #menu h2{font-size:12px;color:#6e7a8a;letter-spacing:2px;margin-bottom:16px}
+  #menu button{
+    display:block;width:100%;text-align:left;
+    background:#161b22;color:#e6edf3;border:0;border-radius:12px;
+    padding:14px 16px;margin-bottom:8px;font-size:15px;
+  }
+  #menu button:active{background:#21262d}
 </style>
 </head>
 <body>
 <header>
   <div style="width:40px"></div>
-  <div><h1>JARVIS</h1><div id="status">Toque na tela para eu acordar</div></div>
+  <div style="text-align:center">
+    <h1>JARVIS</h1>
+    <div id="status">Toque na tela para acordar</div>
+  </div>
   <button id="menuBtn" onclick="abrirMenu()">☰</button>
 </header>
+
 <div id="chat"></div>
 <div id="lista"></div>
+
 <div id="barra">
-  <input id="entrada" placeholder="Escreva ou toque no microfone" enterkeyhint="send">
+  <input id="entrada" placeholder="Escreva ou use o microfone..." enterkeyhint="send">
   <button id="enviar" onclick="enviarTexto()">➤</button>
+  <button id="parar" onclick="pararFala()">⏹</button>
   <button id="mic" onclick="alternarMic()">🎙</button>
 </div>
+
 <div id="fundo" onclick="fecharMenu()"></div>
 <div id="menu">
   <h2>MENU</h2>
-  <button onclick="fecharMenu();configurar()">Configurar chave</button>
+  <button onclick="fecharMenu();configurar()">Configurar chave Groq</button>
   <button id="bConv" onclick="fecharMenu();alternarConversa()">Modo conversa: desligado</button>
-  <button id="bCur" onclick="fecharMenu();alternarCuriosidades()">Curiosidades sozinho: desligado</button>
-  <button onclick="fecharMenu();tempo()">Tempo</button>
-  <button onclick="fecharMenu();noticias()">Notícias</button>
-  <button onclick="fecharMenu();curiosidade()">Curiosidade</button>
+  <button id="bCur" onclick="fecharMenu();alternarCuriosidades()">Curiosidades: desligado</button>
+  <button onclick="fecharMenu();tempo()">Como está o tempo?</button>
+  <button onclick="fecharMenu();noticias()">Manchetes</button>
+  <button onclick="fecharMenu();curiosidade()">Me conte uma curiosidade</button>
   <button id="bVoz" onclick="trocarVoz()">Voz: automática</button>
   <button onclick="fecharMenu();limparChat()">Limpar conversa</button>
 </div>
+
 <script>
 const el = id => document.getElementById(id);
-const MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
+
+const MODELOS = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 const MODELOS_BUSCA = ["groq/compound", "groq/compound-mini"];
-const PERSONA = "Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, educado, direto, com um toque de humor fino. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Sem listas, sem asteriscos, sem emojis, sem endereços de sites. Chame o Victor de senhor às vezes.";
+
+const PERSONA = `Você é o Jarvis, um assistente pessoal altamente inteligente e com personalidade.
+Fale sempre em português do Brasil, de forma natural e direta.
+Tom: inteligente, calmo, com um toque de humor seco e ironia leve (estilo Grok).
+Respostas curtas (1 a 3 frases no máximo), pois serão faladas em voz alta.
+Nunca use listas, asteriscos, emojis ou links.
+Chame o usuário de Victor ou senhor de forma natural, não em toda frase.
+Seja útil, honesto e um pouco provocativo quando fizer sentido.`;
 
 let historico = [];
 let acordou = false;
@@ -77,28 +156,31 @@ let timerCuriosidade = null;
 let lembretes = JSON.parse(localStorage.getItem("lembretes") || "[]");
 let memoria = JSON.parse(localStorage.getItem("memoria") || "[]");
 
-function carregarVozes(){
-  vozes = speechSynthesis.getVoices().filter(x => x.lang.startsWith("pt"));
+function carregarVozes() {
+  vozes = speechSynthesis.getVoices().filter(v => v.lang.startsWith("pt"));
 }
 speechSynthesis.onvoiceschanged = carregarVozes;
 carregarVozes();
 
-function vozAtual(){
-  if(indiceVoz >= 0 && vozes[indiceVoz]) return vozes[indiceVoz];
-  return vozes.find(x => x.name.includes("Luciana")) || vozes[0] || null;
+function vozAtual() {
+  if (indiceVoz >= 0 && vozes[indiceVoz]) return vozes[indiceVoz];
+  return vozes.find(v => v.name.toLowerCase().includes("luciana") || v.name.toLowerCase().includes("maria") || v.name.toLowerCase().includes("fernanda")) || vozes[0] || null;
 }
 
-function trocarVoz(){
+function trocarVoz() {
   carregarVozes();
-  if(!vozes.length){ el("bVoz").textContent = "Nenhuma voz em português"; return; }
+  if (!vozes.length) {
+    el("bVoz").textContent = "Nenhuma voz pt disponível";
+    return;
+  }
   indiceVoz = (indiceVoz + 1) % vozes.length;
-  el("bVoz").textContent = "Voz: " + vozes[indiceVoz].name;
-  falar("Esta é a minha nova voz, senhor.", () => {});
+  el("bVoz").textContent = "Voz: " + vozes[indiceVoz].name.split(" ")[0];
+  falar("Nova voz ativada.");
 }
 
-function status(t){ el("status").textContent = t; }
+function status(t) { el("status").textContent = t; }
 
-function adicionar(classe, texto){
+function adicionar(classe, texto) {
   const d = document.createElement("div");
   d.className = "msg " + classe;
   d.textContent = texto;
@@ -107,7 +189,7 @@ function adicionar(classe, texto){
   return d;
 }
 
-function erroTela(t){
+function erroTela(t) {
   const d = document.createElement("div");
   d.className = "msg sistema";
   d.textContent = t;
@@ -115,54 +197,80 @@ function erroTela(t){
   el("chat").scrollTop = el("chat").scrollHeight;
 }
 
-function limparChat(){
+function limparChat() {
   el("chat").innerHTML = "";
   historico = [];
+  adicionar("jarvis", "Conversa limpa. Estou pronto.");
 }
 
-function abrirMenu(){ el("menu").classList.add("aberto"); el("fundo").classList.add("aberto"); }
-function fecharMenu(){ el("menu").classList.remove("aberto"); el("fundo").classList.remove("aberto"); }
-
-function limpar(t){
-  return t.replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/https?:\/\/\S+/g, "").replace(/[*#_`>~|]/g, "").replace(/\s+/g, " ").trim();
+function abrirMenu() {
+  el("menu").classList.add("aberto");
+  el("fundo").classList.add("aberto");
+}
+function fecharMenu() {
+  el("menu").classList.remove("aberto");
+  el("fundo").classList.remove("aberto");
 }
 
-function falar(t, depois){
-  t = limpar(t);
+function limparTexto(t) {
+  return t
+    .replace(/\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/[*#_`>~|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function falar(t, depois) {
+  t = limparTexto(t);
+  if (!t) return;
   adicionar("jarvis", t);
   speechSynthesis.cancel();
   falando = true;
+  el("parar").style.display = "inline";
   status("Falando...");
-  const f = new SpeechSynthesisUtterance(t);
-  f.lang = "pt-BR";
-  f.pitch = 0.9;
+
+  const utt = new SpeechSynthesisUtterance(t);
+  utt.lang = "pt-BR";
+  utt.rate = 1.05;
+  utt.pitch = 0.95;
   const v = vozAtual();
-  if(v) f.voice = v;
-  f.onend = f.onerror = () => {
+  if (v) utt.voice = v;
+
+  utt.onend = utt.onerror = () => {
     falando = false;
+    el("parar").style.display = "none";
     status("Online");
-    if(depois) depois();
-    else if(conversando) ouvir();
+    if (depois) depois();
+    else if (conversando) setTimeout(ouvir, 400);
   };
-  speechSynthesis.speak(f);
+  speechSynthesis.speak(utt);
 }
 
-function configurar(){
-  const c = prompt("Cole aqui a sua chave do Groq:");
-  if(c){
+function pararFala() {
+  speechSynthesis.cancel();
+  falando = false;
+  el("parar").style.display = "none";
+  status("Online");
+  if (conversando) setTimeout(ouvir, 300);
+}
+
+function configurar() {
+  const c = prompt("Cole sua chave da Groq:");
+  if (c && c.trim()) {
     localStorage.setItem("chave_groq", c.trim());
-    falar("Chave guardada, senhor.", () => {});
+    falar("Chave salva. Estou operacional.");
   }
 }
 
-function marcarMic(ligado){
+function marcarMic(ligado) {
   el("mic").classList.toggle("ativo", ligado);
 }
 
-function alternarMic(){
-  if(!acordou) acordar();
-  if(reconhecendo){
-    try{ rec.abort(); }catch(e){}
+function alternarMic() {
+  if (!acordou) acordar();
+  if (reconhecendo) {
+    try { rec.abort(); } catch(e) {}
     reconhecendo = false;
     marcarMic(false);
     status("Online");
@@ -170,282 +278,366 @@ function alternarMic(){
   }
   speechSynthesis.cancel();
   falando = false;
+  el("parar").style.display = "none";
   ouvir();
 }
 
-function ouvir(){
-  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ return falar("Este navegador não me deixa ouvir.", () => {}); }
-  if(reconhecendo || falando) return;
-  rec = new R();
+function ouvir() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return falar("Este navegador não suporta reconhecimento de voz.");
+
+  if (reconhecendo || falando) return;
+
+  rec = new SR();
   rec.lang = "pt-BR";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
   reconhecendo = true;
   marcarMic(true);
   status("Ouvindo...");
+
   let ouviu = false;
+
   rec.onresult = e => {
     ouviu = true;
-    const fala = e.results[0][0].transcript;
-    adicionar("eu", fala);
-    responder(fala);
+    const fala = e.results[0][0].transcript.trim();
+    if (fala) {
+      adicionar("eu", fala);
+      responder(fala);
+    }
   };
+
   rec.onerror = () => {};
   rec.onend = () => {
     reconhecendo = false;
     marcarMic(false);
-    if(!ouviu){
+    if (!ouviu) {
       status("Online");
-      if(conversando && !falando) setTimeout(ouvir, 600);
+      if (conversando && !falando) setTimeout(ouvir, 700);
     }
   };
-  try{ rec.start(); }catch(e){ reconhecendo = false; marcarMic(false); }
+
+  try { rec.start(); } catch(e) {
+    reconhecendo = false;
+    marcarMic(false);
+  }
 }
 
-function enviarTexto(){
+function enviarTexto() {
   const t = el("entrada").value.trim();
-  if(!t) return;
-  if(!acordou) acordar();
+  if (!t) return;
+  if (!acordou) acordar();
   el("entrada").value = "";
   adicionar("eu", t);
   responder(t);
 }
-el("entrada").addEventListener("keydown", e => { if(e.key === "Enter") enviarTexto(); });
+el("entrada").addEventListener("keydown", e => {
+  if (e.key === "Enter") enviarTexto();
+});
 
-function alternarConversa(){
+function alternarConversa() {
   conversando = !conversando;
   el("bConv").textContent = "Modo conversa: " + (conversando ? "ligado" : "desligado");
-  if(conversando){ if(!acordou) acordar(); ouvir(); }
-  else { speechSynthesis.cancel(); status("Online"); }
+  if (conversando) {
+    if (!acordou) acordar();
+    ouvir();
+  } else {
+    speechSynthesis.cancel();
+    status("Online");
+  }
 }
 
-function normaliza(s){
+function normaliza(s) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-function ordemTempo(p){
-  let m = p.match(/em (\d+|um|uma|dois|duas|tres|quatro|cinco|dez|quinze|vinte|trinta) (minuto|minutos|hora|horas|segundo|segundos)/);
-  if(m){
-    const nomes = {um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,dez:10,quinze:15,vinte:20,trinta:30};
+function ordemTempo(p) {
+  let m = p.match(/em (\d+|um|uma|dois|duas|tres|três|quatro|cinco|dez|quinze|vinte|trinta) (minuto|minutos|hora|horas|segundo|segundos)/);
+  if (m) {
+    const nomes = {um:1,uma:1,dois:2,duas:2,tres:3,três:3,quatro:4,cinco:5,dez:10,quinze:15,vinte:20,trinta:30};
     const n = isNaN(m[1]) ? nomes[m[1]] : parseInt(m[1]);
     const un = m[2].startsWith("hora") ? 3600000 : m[2].startsWith("min") ? 60000 : 1000;
-    return Date.now() + n*un;
+    return Date.now() + n * un;
   }
-  m = p.match(/as (\d{1,2})(?:[:h ](\d{2}))?/);
-  if(m){
+  m = p.match(/às? (\d{1,2})(?:[:h ](\d{2}))?/);
+  if (m) {
     const d = new Date();
     d.setHours(parseInt(m[1]), m[2] ? parseInt(m[2]) : 0, 0, 0);
-    if(d.getTime() < Date.now()) d.setDate(d.getDate()+1);
+    if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1);
     return d.getTime();
   }
   return null;
 }
 
-function salvarLembretes(){
+function salvarLembretes() {
   localStorage.setItem("lembretes", JSON.stringify(lembretes));
   mostrarLista();
 }
 
-function mostrarLista(){
+function mostrarLista() {
   const futuros = lembretes.filter(l => l.quando > Date.now());
   el("lista").textContent = futuros.length
-    ? "Lembretes: " + futuros.map(l => new Date(l.quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) + " " + l.texto).join(" | ")
+    ? "Lembretes: " + futuros.map(l =>
+        new Date(l.quando).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) + " — " + l.texto
+      ).join("  |  ")
     : "";
 }
 
 setInterval(() => {
   const agora = Date.now();
   const vencidos = lembretes.filter(l => l.quando <= agora);
-  if(vencidos.length){
+  if (vencidos.length) {
     lembretes = lembretes.filter(l => l.quando > agora);
     salvarLembretes();
-    falar("Senhor, o lembrete: " + vencidos[0].texto, () => { if(conversando) ouvir(); });
+    falar("Lembrete: " + vencidos[0].texto, () => {
+      if (conversando) ouvir();
+    });
   }
-}, 5000);
+}, 4000);
 mostrarLista();
 
-async function groq(mensagens, lista){
+async function groq(mensagens, lista) {
   const chave = localStorage.getItem("chave_groq");
-  if(!chave) throw new Error("sem chave");
+  if (!chave) throw new Error("sem chave");
+
   let erros = [];
-  for(const modelo of (lista || MODELOS)){
-    try{
-      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":"Bearer " + chave},
-        body:JSON.stringify({model:modelo, messages:mensagens})
+  for (const modelo of (lista || MODELOS)) {
+    try {
+      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + chave
+        },
+        body: JSON.stringify({
+          model: modelo,
+          messages: mensagens,
+          temperature: 0.7,
+          max_tokens: 300
+        })
       });
       const d = await resp.json();
-      if(!resp.ok){ erros.push(modelo + ": " + ((d.error && d.error.message) || resp.status)); continue; }
+      if (!resp.ok) {
+        erros.push(modelo + ": " + ((d.error && d.error.message) || resp.status));
+        continue;
+      }
       return d.choices[0].message.content;
-    }catch(e){ erros.push(modelo + ": " + e.message); }
+    } catch (e) {
+      erros.push(modelo + ": " + e.message);
+    }
   }
   throw new Error(erros.join(" | "));
 }
 
-function contexto(){
-  return PERSONA + (memoria.length ? " Coisas que você sabe sobre o Victor: " + memoria.join("; ") + "." : "") + " Agora são " + new Date().toLocaleString("pt-BR") + ".";
+function contexto() {
+  let extra = "";
+  if (memoria.length) extra = " Informações que você sabe sobre o Victor: " + memoria.join("; ") + ".";
+  return PERSONA + extra + " Agora são " + new Date().toLocaleString("pt-BR") + ".";
 }
 
-async function perguntarIA(pergunta, comBusca){
+async function perguntarIA(pergunta, comBusca = false) {
   status(comBusca ? "Pesquisando..." : "Pensando...");
-  const espera = adicionar("jarvis digitando", "...");
-  historico.push({role:"user", content:pergunta});
-  if(historico.length > 20) historico = historico.slice(-20);
-  try{
+  const espera = adicionar("jarvis digitando", "…");
+  historico.push({ role: "user", content: pergunta });
+  if (historico.length > 18) historico = historico.slice(-18);
+
+  try {
     let r;
-    if(comBusca){
-      try{
-        r = await groq([{role:"system", content:contexto() + " Use a busca na internet para responder com informações atuais."}, ...historico], MODELOS_BUSCA);
-      }catch(e){
-        erroTela("Busca indisponível: " + e.message);
-        r = await groq([{role:"system", content:contexto() + " Você não tem acesso à internet agora. Diga isso se a pergunta pedir dados atuais."}, ...historico]);
+    if (comBusca) {
+      try {
+        r = await groq([
+          { role: "system", content: contexto() + " Use busca na internet quando necessário para informações atuais." },
+          ...historico
+        ], MODELOS_BUSCA);
+      } catch (e) {
+        erroTela("Busca indisponível");
+        r = await groq([{ role: "system", content: contexto() }, ...historico]);
       }
-    }else{
-      r = await groq([{role:"system", content:contexto()}, ...historico]);
+    } else {
+      r = await groq([{ role: "system", content: contexto() }, ...historico]);
     }
     espera.remove();
-    historico.push({role:"assistant", content:r});
+    historico.push({ role: "assistant", content: r });
     falar(r);
-  }catch(e){
+  } catch (e) {
     espera.remove();
     historico.pop();
     status("Online");
-    if(e.message === "sem chave") return falar("Preciso da sua chave. Abra o menu e toque em Configurar chave.", () => {});
+    if (e.message === "sem chave") {
+      return falar("Preciso da sua chave da Groq. Abra o menu e configure.");
+    }
     erroTela(e.message);
-    falar("Não consegui falar com o Groq.", () => {});
+    falar("Tive um problema para processar isso.");
   }
 }
 
-function precisaDeBusca(p){
-  const gatilhos = ["pesquis", "procur", "busca", "google", "na internet", "hoje", "ontem", "agora", "ultima", "ultimo", "atual", "preco", "cotacao", "dolar", "euro", "placar", "resultado", "quem ganhou", "quanto custa", "quanto esta", "lancamento", "noticia sobre"];
+function precisaDeBusca(p) {
+  const gatilhos = [
+    "pesquis", "procur", "busca", "google", "na internet", "hoje", "ontem", "agora",
+    "última", "ultimo", "atual", "preço", "cotação", "dolar", "euro", "placar",
+    "resultado", "quem ganhou", "quanto custa", "lançamento", "notícia", "noticia"
+  ];
   return gatilhos.some(g => p.includes(g));
 }
 
-function responder(fala){
+function responder(fala) {
   const p = normaliza(fala);
 
-  if(p.includes("papai chegou")) return chegada();
-  if(p.includes("esqueca tudo")){ memoria = []; localStorage.setItem("memoria", "[]"); return falar("Memória apagada, senhor."); }
-  if(p.includes("o que voce lembra")){
-    return falar(memoria.length ? "Eu lembro: " + memoria.join(". ") : "Ainda não guardei nada, senhor.");
+  if (p.includes("papai chegou") || p.includes("cheguei")) return chegada();
+  if (p.includes("esqueca tudo") || p.includes("apague a memoria")) {
+    memoria = [];
+    localStorage.setItem("memoria", "[]");
+    return falar("Memória apagada.");
   }
-  let m = fala.match(/lembre que (.+)/i);
-  if(m){ memoria.push(m[1].trim()); localStorage.setItem("memoria", JSON.stringify(memoria)); return falar("Guardado, senhor."); }
+  if (p.includes("o que voce lembra") || p.includes("o que você lembra")) {
+    return falar(memoria.length ? "Eu lembro: " + memoria.join(". ") : "Ainda não guardei nada sobre você.");
+  }
 
-  if(p.includes("me lembra") || p.includes("me lembre") || p.includes("lembrete")){
+  let m = fala.match(/(?:lembre que|lembra que|anote que|guarde que)\s+(.+)/i);
+  if (m) {
+    memoria.push(m[1].trim());
+    localStorage.setItem("memoria", JSON.stringify(memoria));
+    return falar("Anotado.");
+  }
+
+  if (p.includes("me lembra") || p.includes("me lembre") || p.includes("lembrete") || p.includes("avise")) {
     const quando = ordemTempo(p);
-    if(quando){
-      let texto = fala.replace(/.*?(me lembra|me lembre)/i, "").replace(/\b(em) \S+ (minutos?|horas?|segundos?)/i, "").replace(/\b(as|às) \d{1,2}([:h ]\d{2})?( horas?)?/i, "").replace(/^\s*(de|que|para)\s+/i, "").trim();
-      if(!texto) texto = "o seu lembrete";
-      lembretes.push({quando, texto});
+    if (quando) {
+      let texto = fala
+        .replace(/.*?(me lembra|me lembre|avise|lembrete)/i, "")
+        .replace(/\b(em) \S+ (minutos?|horas?|segundos?)/i, "")
+        .replace(/\b(às?|as) \d{1,2}([:h ]\d{2})?( horas?)?/i, "")
+        .replace(/^\s*(de|que|para|pra)\s+/i, "")
+        .trim();
+      if (!texto) texto = "seu lembrete";
+      lembretes.push({ quando, texto });
       salvarLembretes();
-      const hora = new Date(quando).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-      return falar("Combinado, senhor. Aviso às " + hora + ".");
+      const hora = new Date(quando).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return falar("Combinado. Vou te avisar às " + hora + ".");
     }
-    return falar("Não entendi quando. Diga, por exemplo, em dez minutos, ou às dezoito horas.");
+    return falar("Não entendi o horário. Tente algo como: me lembra em 10 minutos ou às 18 horas.");
   }
 
-  if(p.includes("que horas")) return falar("São " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) + ".");
-  if(p.includes("que dia") || p.includes("data de hoje")) return falar("Hoje é " + new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}) + ".");
-  if(p.includes("como esta o tempo") || p.includes("previsao do tempo") || p.includes("vai chover")) return tempo();
-  if(p.includes("curiosidade")) return curiosidade();
-  if(p.includes("parar conversa") || p.includes("pode parar")){ if(conversando) alternarConversa(); return; }
-  if(p.includes("manchetes") || p === "noticias" || p.includes("ultimas noticias")) return noticias();
+  if (p.includes("que horas") || p.includes("hora é")) {
+    return falar("São " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ".");
+  }
+  if (p.includes("que dia") || p.includes("data de hoje") || p.includes("que data")) {
+    return falar("Hoje é " + new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }) + ".");
+  }
+  if (p.includes("tempo") || p.includes("clima") || p.includes("vai chover") || p.includes("previsão")) return tempo();
+  if (p.includes("curiosidade")) return curiosidade();
+  if (p.includes("parar conversa") || p.includes("pode parar") || p.includes("modo conversa")) {
+    if (conversando) alternarConversa();
+    return;
+  }
+  if (p.includes("manchetes") || p.includes("notícias") || p.includes("noticias") || p === "noticias") return noticias();
 
   perguntarIA(fala, precisaDeBusca(p));
 }
 
-function chegada(){
-  try{
+function chegada() {
+  try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const notas = [196,196,247,294,392,392,330,294];
-    notas.forEach((n,i) => {
+    const notas = [196, 196, 247, 294, 392, 392, 330, 294];
+    notas.forEach((n, i) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.type = "sawtooth";
+      o.type = "triangle";
       o.frequency.value = n;
-      g.gain.setValueAtTime(0.15, ctx.currentTime + i*0.22);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.22 + 0.2);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + i*0.22);
-      o.stop(ctx.currentTime + i*0.22 + 0.21);
+      g.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.2);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.18);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.2);
+      o.stop(ctx.currentTime + i * 0.2 + 0.19);
     });
-  }catch(e){}
-  setTimeout(() => falar("Bem-vindo de volta, senhor. Todos os sistemas operacionais."), 1900);
+  } catch (e) {}
+  setTimeout(() => falar("Bem-vindo de volta, Victor. Sistemas online."), 1700);
 }
 
-function tempo(){
-  status("Buscando o tempo...");
+function tempo() {
+  status("Verificando o clima...");
   navigator.geolocation.getCurrentPosition(async pos => {
-    try{
-      const u = "https://api.open-meteo.com/v1/forecast?latitude=" + pos.coords.latitude +
-        "&longitude=" + pos.coords.longitude +
-        "&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto";
+    try {
+      const u = `https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
       const d = await (await fetch(u)).json();
-      falar("Agora faz " + Math.round(d.current.temperature_2m) + " graus. Hoje a mínima é " +
-        Math.round(d.daily.temperature_2m_min[0]) + " e a máxima é " +
-        Math.round(d.daily.temperature_2m_max[0]) + ". A chance de chuva é de " +
-        d.daily.precipitation_probability_max[0] + " por cento.");
-    }catch(e){ falar("Não consegui ver o tempo."); }
-  }, () => falar("Preciso da sua localização para ver o tempo."));
+      const temp = Math.round(d.current.temperature_2m);
+      const min = Math.round(d.daily.temperature_2m_min[0]);
+      const max = Math.round(d.daily.temperature_2m_max[0]);
+      const chuva = d.daily.precipitation_probability_max[0];
+      falar(`Agora está ${temp} graus. Hoje a mínima fica em ${min} e a máxima em ${max}. Chance de chuva: ${chuva}%.`);
+    } catch (e) {
+      falar("Não consegui acessar a previsão do tempo agora.");
+    }
+  }, () => falar("Preciso da sua localização para ver o clima."));
 }
 
-async function noticias(){
-  status("Buscando as notícias...");
-  try{
+async function noticias() {
+  status("Buscando manchetes...");
+  try {
     const feed = "https://g1.globo.com/rss/g1/";
     const d = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed))).json();
-    const titulos = d.items.slice(0,4).map(i => i.title);
-    falar("As principais manchetes, senhor. " + titulos.join(". ") + ".");
-  }catch(e){ falar("Não consegui buscar as notícias agora."); }
-}
-
-async function curiosidade(){
-  status("Pensando...");
-  try{
-    const r = await groq([
-      {role:"system", content: PERSONA},
-      {role:"user", content:"Conte uma curiosidade surpreendente e verdadeira, de qualquer assunto, em até duas frases. Escolha algo diferente a cada vez. Semente: " + Math.random()}
-    ]);
-    falar(r, () => { if(conversando) ouvir(); });
-  }catch(e){
-    erroTela(e.message === "sem chave" ? "Falta a chave. Abra o menu." : e.message);
-    falar("Não consegui pensar em uma curiosidade.", () => {});
+    const titulos = d.items.slice(0, 3).map(i => i.title);
+    falar("Principais manchetes: " + titulos.join(". ") + ".");
+  } catch (e) {
+    falar("Não consegui buscar as notícias no momento.");
   }
 }
 
-function alternarCuriosidades(){
-  if(!acordou) acordar();
-  if(timerCuriosidade){
+async function curiosidade() {
+  status("Pensando...");
+  try {
+    const r = await groq([
+      { role: "system", content: PERSONA },
+      { role: "user", content: "Conte uma curiosidade verdadeira, surpreendente e interessante em no máximo duas frases. Escolha algo diferente. Semente: " + Math.random() }
+    ]);
+    falar(r, () => { if (conversando) ouvir(); });
+  } catch (e) {
+    if (e.message === "sem chave") {
+      falar("Falta a chave da Groq. Configure no menu.");
+    } else {
+      falar("Não consegui pensar em nada interessante agora.");
+    }
+  }
+}
+
+function alternarCuriosidades() {
+  if (!acordou) acordar();
+  if (timerCuriosidade) {
     clearInterval(timerCuriosidade);
     timerCuriosidade = null;
-    el("bCur").textContent = "Curiosidades sozinho: desligado";
-  }else{
+    el("bCur").textContent = "Curiosidades: desligado";
+    falar("Curiosidades automáticas desativadas.");
+  } else {
     curiosidade();
-    timerCuriosidade = setInterval(() => { if(!falando && !reconhecendo) curiosidade(); }, 180000);
-    el("bCur").textContent = "Curiosidades sozinho: ligado";
+    timerCuriosidade = setInterval(() => {
+      if (!falando && !reconhecendo) curiosidade();
+    }, 4 * 60 * 1000);
+    el("bCur").textContent = "Curiosidades: ligado";
   }
 }
 
-function saudacao(){
+function saudacao() {
   const h = new Date().getHours();
-  const p = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-  falar(p + ", senhor. Jarvis às suas ordens.", () => tempo());
+  const periodo = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  falar(`${periodo}, Victor. Jarvis online.`, () => {
+    // opcional: chamar tempo() se quiser
+  });
 }
 
-function acordar(){
-  if(acordou) return;
+function acordar() {
+  if (acordou) return;
   acordou = true;
   status("Online");
 }
 
-adicionar("jarvis", "Olá, senhor. Toque no microfone para falar comigo, ou escreva embaixo.");
+adicionar("jarvis", "Olá. Toque na tela ou no microfone para começarmos.");
 document.body.addEventListener("click", () => {
-  if(!acordou){
+  if (!acordou) {
     acordar();
     saudacao();
   }
-}, {once:true});
+}, { once: true });
 </script>
 </body>
 </html>
