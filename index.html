@@ -2,35 +2,63 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Jarvis</title>
 <style>
-body{background:#0d1117;color:#fff;font-family:-apple-system,sans-serif;text-align:center;padding:24px;margin:0}
-h1{letter-spacing:6px;margin-bottom:4px}
-#sub{color:#8b949e;font-size:13px;margin-top:0}
-button{font-size:18px;padding:14px 22px;margin:6px;border-radius:40px;border:0;background:#2f81f7;color:#fff}
-button.verde{background:#238636}
-button.pequeno{font-size:13px;padding:9px 16px;background:#30363d}
-#texto{margin:26px 8px 8px;font-size:19px;line-height:1.45;min-height:80px}
-#erro{font-size:12px;color:#f85149;word-break:break-word}
-#lista{font-size:13px;color:#8b949e;margin-top:14px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#0d1117;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid #21262d}
+header h1{font-size:18px;letter-spacing:5px;margin:0}
+#status{font-size:11px;color:#8b949e;text-align:center}
+#menuBtn{background:none;border:0;color:#e6edf3;font-size:26px;padding:4px 8px;line-height:1}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.msg{max-width:84%;padding:11px 15px;border-radius:20px;font-size:16px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.eu{align-self:flex-end;background:#2f81f7;color:#fff;border-bottom-right-radius:6px}
+.jarvis{align-self:flex-start;background:#21262d;border-bottom-left-radius:6px}
+.sistema{align-self:center;background:none;color:#f85149;font-size:12px}
+.digitando{color:#8b949e}
+#barra{display:flex;align-items:center;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid #21262d;background:#0d1117}
+#entrada{flex:1;background:#161b22;border:1px solid #30363d;color:#e6edf3;border-radius:24px;padding:12px 16px;font-size:16px;outline:none}
+#enviar{background:none;border:0;color:#2f81f7;font-size:24px;padding:6px}
+#mic{width:58px;height:58px;border-radius:50%;border:0;background:#2f81f7;color:#fff;font-size:26px;flex-shrink:0}
+#mic.ativo{background:#da3633;animation:pulsa 1.2s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(218,54,51,.6)}100%{box-shadow:0 0 0 18px rgba(218,54,51,0)}}
+#menu{position:fixed;top:0;right:0;bottom:0;width:78%;max-width:320px;background:#161b22;border-left:1px solid #30363d;transform:translateX(100%);transition:transform .25s;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px;z-index:10;overflow-y:auto}
+#menu.aberto{transform:translateX(0)}
+#fundo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:9}
+#fundo.aberto{display:block}
+#menu h2{font-size:14px;color:#8b949e;margin:6px 0 12px;letter-spacing:2px}
+#menu button{display:block;width:100%;text-align:left;background:#21262d;color:#e6edf3;border:0;border-radius:12px;padding:14px 16px;margin-bottom:8px;font-size:16px}
+#lista{font-size:12px;color:#8b949e;padding:0 16px 6px}
 </style>
 </head>
 <body>
-<h1>JARVIS</h1>
-<p id="sub">Toque na tela para eu acordar</p>
-<button onclick="ouvir()">Falar</button>
-<button class="verde" id="bConv" onclick="alternarConversa()">Conversar</button>
-<br>
-<button onclick="tempo()">Tempo</button>
-<button onclick="noticias()">Notícias</button>
-<button onclick="curiosidade()">Curiosidade</button>
-<br>
-<button class="pequeno" id="bCur" onclick="alternarCuriosidades()">Curiosidades sozinho: desligado</button>
-<button class="pequeno" onclick="configurar()">Configurar chave</button>
-<p id="texto"></p>
-<p id="erro"></p>
-<p id="lista"></p>
+<header>
+  <div style="width:40px"></div>
+  <div><h1>JARVIS</h1><div id="status">Toque na tela para eu acordar</div></div>
+  <button id="menuBtn" onclick="abrirMenu()">☰</button>
+</header>
+<div id="chat"></div>
+<div id="lista"></div>
+<div id="barra">
+  <input id="entrada" placeholder="Escreva ou toque no microfone" enterkeyhint="send">
+  <button id="enviar" onclick="enviarTexto()">➤</button>
+  <button id="mic" onclick="alternarMic()">🎙</button>
+</div>
+<div id="fundo" onclick="fecharMenu()"></div>
+<div id="menu">
+  <h2>MENU</h2>
+  <button onclick="fecharMenu();configurar()">Configurar chave</button>
+  <button id="bConv" onclick="fecharMenu();alternarConversa()">Modo conversa: desligado</button>
+  <button id="bCur" onclick="fecharMenu();alternarCuriosidades()">Curiosidades sozinho: desligado</button>
+  <button onclick="fecharMenu();tempo()">Tempo</button>
+  <button onclick="fecharMenu();noticias()">Notícias</button>
+  <button onclick="fecharMenu();curiosidade()">Curiosidade</button>
+  <button id="bVoz" onclick="trocarVoz()">Voz: automática</button>
+  <button onclick="fecharMenu();limparChat()">Limpar conversa</button>
+</div>
 <script>
 const el = id => document.getElementById(id);
 const MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
@@ -39,20 +67,61 @@ const PERSONA = "Você é o Jarvis, assistente pessoal do Victor, como o do Tony
 
 let historico = [];
 let acordou = false;
-let voz = null;
+let vozes = [];
+let indiceVoz = -1;
 let conversando = false;
 let reconhecendo = false;
 let falando = false;
+let rec = null;
 let timerCuriosidade = null;
 let lembretes = JSON.parse(localStorage.getItem("lembretes") || "[]");
 let memoria = JSON.parse(localStorage.getItem("memoria") || "[]");
 
-function escolherVoz(){
-  const v = speechSynthesis.getVoices().filter(x => x.lang.startsWith("pt"));
-  voz = v.find(x => x.name.includes("Luciana")) || v[0] || null;
+function carregarVozes(){
+  vozes = speechSynthesis.getVoices().filter(x => x.lang.startsWith("pt"));
 }
-speechSynthesis.onvoiceschanged = escolherVoz;
-escolherVoz();
+speechSynthesis.onvoiceschanged = carregarVozes;
+carregarVozes();
+
+function vozAtual(){
+  if(indiceVoz >= 0 && vozes[indiceVoz]) return vozes[indiceVoz];
+  return vozes.find(x => x.name.includes("Luciana")) || vozes[0] || null;
+}
+
+function trocarVoz(){
+  carregarVozes();
+  if(!vozes.length){ el("bVoz").textContent = "Nenhuma voz em português"; return; }
+  indiceVoz = (indiceVoz + 1) % vozes.length;
+  el("bVoz").textContent = "Voz: " + vozes[indiceVoz].name;
+  falar("Esta é a minha nova voz, senhor.", () => {});
+}
+
+function status(t){ el("status").textContent = t; }
+
+function adicionar(classe, texto){
+  const d = document.createElement("div");
+  d.className = "msg " + classe;
+  d.textContent = texto;
+  el("chat").appendChild(d);
+  el("chat").scrollTop = el("chat").scrollHeight;
+  return d;
+}
+
+function erroTela(t){
+  const d = document.createElement("div");
+  d.className = "msg sistema";
+  d.textContent = t;
+  el("chat").appendChild(d);
+  el("chat").scrollTop = el("chat").scrollHeight;
+}
+
+function limparChat(){
+  el("chat").innerHTML = "";
+  historico = [];
+}
+
+function abrirMenu(){ el("menu").classList.add("aberto"); el("fundo").classList.add("aberto"); }
+function fecharMenu(){ el("menu").classList.remove("aberto"); el("fundo").classList.remove("aberto"); }
 
 function limpar(t){
   return t.replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/https?:\/\/\S+/g, "").replace(/[*#_`>~|]/g, "").replace(/\s+/g, " ").trim();
@@ -60,15 +129,18 @@ function limpar(t){
 
 function falar(t, depois){
   t = limpar(t);
-  el("texto").textContent = t;
+  adicionar("jarvis", t);
   speechSynthesis.cancel();
   falando = true;
+  status("Falando...");
   const f = new SpeechSynthesisUtterance(t);
   f.lang = "pt-BR";
   f.pitch = 0.9;
-  if(voz) f.voice = voz;
+  const v = vozAtual();
+  if(v) f.voice = v;
   f.onend = f.onerror = () => {
     falando = false;
+    status("Online");
     if(depois) depois();
     else if(conversando) ouvir();
   };
@@ -79,37 +151,71 @@ function configurar(){
   const c = prompt("Cole aqui a sua chave do Groq:");
   if(c){
     localStorage.setItem("chave_groq", c.trim());
-    el("erro").textContent = "";
-    falar("Chave guardada, senhor.");
+    falar("Chave guardada, senhor.", () => {});
   }
+}
+
+function marcarMic(ligado){
+  el("mic").classList.toggle("ativo", ligado);
+}
+
+function alternarMic(){
+  if(!acordou) acordar();
+  if(reconhecendo){
+    try{ rec.abort(); }catch(e){}
+    reconhecendo = false;
+    marcarMic(false);
+    status("Online");
+    return;
+  }
+  speechSynthesis.cancel();
+  falando = false;
+  ouvir();
 }
 
 function ouvir(){
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!R){ return falar("Este navegador não me deixa ouvir.", () => {}); }
   if(reconhecendo || falando) return;
-  const r = new R();
-  r.lang = "pt-BR";
+  rec = new R();
+  rec.lang = "pt-BR";
   reconhecendo = true;
+  marcarMic(true);
+  status("Ouvindo...");
   let ouviu = false;
-  r.onresult = e => {
+  rec.onresult = e => {
     ouviu = true;
-    responder(e.results[0][0].transcript);
+    const fala = e.results[0][0].transcript;
+    adicionar("eu", fala);
+    responder(fala);
   };
-  r.onerror = () => {};
-  r.onend = () => {
+  rec.onerror = () => {};
+  rec.onend = () => {
     reconhecendo = false;
-    if(!ouviu && conversando && !falando) setTimeout(ouvir, 600);
+    marcarMic(false);
+    if(!ouviu){
+      status("Online");
+      if(conversando && !falando) setTimeout(ouvir, 600);
+    }
   };
-  try{ r.start(); el("texto").textContent = "Ouvindo..."; }catch(e){ reconhecendo = false; }
+  try{ rec.start(); }catch(e){ reconhecendo = false; marcarMic(false); }
 }
+
+function enviarTexto(){
+  const t = el("entrada").value.trim();
+  if(!t) return;
+  if(!acordou) acordar();
+  el("entrada").value = "";
+  adicionar("eu", t);
+  responder(t);
+}
+el("entrada").addEventListener("keydown", e => { if(e.key === "Enter") enviarTexto(); });
 
 function alternarConversa(){
   conversando = !conversando;
-  el("bConv").textContent = conversando ? "Parar" : "Conversar";
-  el("bConv").style.background = conversando ? "#da3633" : "#238636";
-  if(conversando) ouvir();
-  else { speechSynthesis.cancel(); el("texto").textContent = "Modo conversa desligado."; }
+  el("bConv").textContent = "Modo conversa: " + (conversando ? "ligado" : "desligado");
+  if(conversando){ if(!acordou) acordar(); ouvir(); }
+  else { speechSynthesis.cancel(); status("Online"); }
 }
 
 function normaliza(s){
@@ -181,8 +287,8 @@ function contexto(){
 }
 
 async function perguntarIA(pergunta, comBusca){
-  el("texto").textContent = comBusca ? "Pesquisando..." : "Pensando...";
-  el("erro").textContent = "";
+  status(comBusca ? "Pesquisando..." : "Pensando...");
+  const espera = adicionar("jarvis digitando", "...");
   historico.push({role:"user", content:pergunta});
   if(historico.length > 20) historico = historico.slice(-20);
   try{
@@ -191,18 +297,22 @@ async function perguntarIA(pergunta, comBusca){
       try{
         r = await groq([{role:"system", content:contexto() + " Use a busca na internet para responder com informações atuais."}, ...historico], MODELOS_BUSCA);
       }catch(e){
-        el("erro").textContent = "Busca indisponível: " + e.message;
+        erroTela("Busca indisponível: " + e.message);
         r = await groq([{role:"system", content:contexto() + " Você não tem acesso à internet agora. Diga isso se a pergunta pedir dados atuais."}, ...historico]);
       }
     }else{
       r = await groq([{role:"system", content:contexto()}, ...historico]);
     }
+    espera.remove();
     historico.push({role:"assistant", content:r});
     falar(r);
   }catch(e){
+    espera.remove();
     historico.pop();
-    el("erro").textContent = e.message;
-    falar(e.message === "sem chave" ? "Preciso da sua chave. Toque em Configurar chave." : "Não consegui falar com o Groq.");
+    status("Online");
+    if(e.message === "sem chave") return falar("Preciso da sua chave. Abra o menu e toque em Configurar chave.", () => {});
+    erroTela(e.message);
+    falar("Não consegui falar com o Groq.", () => {});
   }
 }
 
@@ -265,7 +375,7 @@ function chegada(){
 }
 
 function tempo(){
-  el("texto").textContent = "Buscando o tempo...";
+  status("Buscando o tempo...");
   navigator.geolocation.getCurrentPosition(async pos => {
     try{
       const u = "https://api.open-meteo.com/v1/forecast?latitude=" + pos.coords.latitude +
@@ -281,7 +391,7 @@ function tempo(){
 }
 
 async function noticias(){
-  el("texto").textContent = "Buscando as notícias...";
+  status("Buscando as notícias...");
   try{
     const feed = "https://g1.globo.com/rss/g1/";
     const d = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed))).json();
@@ -291,7 +401,7 @@ async function noticias(){
 }
 
 async function curiosidade(){
-  el("texto").textContent = "Pensando em uma curiosidade...";
+  status("Pensando...");
   try{
     const r = await groq([
       {role:"system", content: PERSONA},
@@ -299,12 +409,13 @@ async function curiosidade(){
     ]);
     falar(r, () => { if(conversando) ouvir(); });
   }catch(e){
-    el("erro").textContent = e.message;
-    falar("Não consegui pensar em uma curiosidade.");
+    erroTela(e.message === "sem chave" ? "Falta a chave. Abra o menu." : e.message);
+    falar("Não consegui pensar em uma curiosidade.", () => {});
   }
 }
 
 function alternarCuriosidades(){
+  if(!acordou) acordar();
   if(timerCuriosidade){
     clearInterval(timerCuriosidade);
     timerCuriosidade = null;
@@ -322,10 +433,16 @@ function saudacao(){
   falar(p + ", senhor. Jarvis às suas ordens.", () => tempo());
 }
 
+function acordar(){
+  if(acordou) return;
+  acordou = true;
+  status("Online");
+}
+
+adicionar("jarvis", "Olá, senhor. Toque no microfone para falar comigo, ou escreva embaixo.");
 document.body.addEventListener("click", () => {
   if(!acordou){
-    acordou = true;
-    el("sub").textContent = "Online";
+    acordar();
     saudacao();
   }
 }, {once:true});
