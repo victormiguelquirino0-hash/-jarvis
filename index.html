@@ -24,7 +24,8 @@ button{font-size:20px;padding:16px 24px;margin:8px;border-radius:40px;border:0;b
 let historico = [];
 let acordou = false;
 let vozEscolhida = null;
-const MODELOS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
+const MODELOS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+const PERSONA = "Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, de forma educada, direta e com um toque de humor. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Chame o Victor de senhor às vezes.";
 
 function escolherVoz(){
   const vozes = speechSynthesis.getVoices().filter(v => v.lang.startsWith("pt"));
@@ -44,9 +45,9 @@ function falar(t){
 }
 
 function configurar(){
-  const c = prompt("Cole aqui a sua chave do Gemini:");
+  const c = prompt("Cole aqui a sua chave do Groq:");
   if(c){
-    localStorage.setItem("chave", c.trim());
+    localStorage.setItem("chave_groq", c.trim());
     erro.textContent = "";
     falar("Chave guardada, senhor.");
   }
@@ -66,29 +67,27 @@ function ouvir(){
 async function responder(pergunta){
   texto.textContent = "Pensando...";
   erro.textContent = "";
-  const chave = localStorage.getItem("chave");
+  const chave = localStorage.getItem("chave_groq");
   if(!chave) return falar("Preciso da sua chave. Toque em Configurar chave.");
-  historico.push({role:"user", parts:[{text:pergunta}]});
-  const corpo = {
-    systemInstruction:{parts:[{text:"Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, de forma educada, direta e com um toque de humor. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Chame o Victor de senhor às vezes."}]},
-    contents: historico
-  };
+  historico.push({role:"user", content:pergunta});
   let ultimoErro = "";
   for(const modelo of MODELOS){
     try{
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelo + ":generateContent";
-      const resp = await fetch(url,{
+      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions",{
         method:"POST",
-        headers:{"Content-Type":"application/json","x-goog-api-key":chave},
-        body:JSON.stringify(corpo)
+        headers:{"Content-Type":"application/json","Authorization":"Bearer " + chave},
+        body:JSON.stringify({
+          model: modelo,
+          messages:[{role:"system", content:PERSONA}, ...historico]
+        })
       });
       const d = await resp.json();
       if(!resp.ok){
         ultimoErro = modelo + ": " + ((d.error && d.error.message) || resp.status);
         continue;
       }
-      const resposta = d.candidates[0].content.parts[0].text;
-      historico.push({role:"model", parts:[{text:resposta}]});
+      const resposta = d.choices[0].message.content;
+      historico.push({role:"assistant", content:resposta});
       return falar(resposta);
     }catch(e){
       ultimoErro = modelo + ": " + e.message;
@@ -96,7 +95,7 @@ async function responder(pergunta){
   }
   historico.pop();
   erro.textContent = ultimoErro;
-  falar("Não consegui falar com o Gemini.");
+  falar("Não consegui falar com o Groq.");
 }
 
 function tempo(){
