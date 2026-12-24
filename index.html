@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#070b12">
-<title>Jarvis • Power</title>
+<meta name="theme-color" content="#05080f">
+<title>Jarvis • Ultra</title>
 <style>
   :root {
-    --bg: #070b12;
-    --surface: #0d121c;
-    --surface2: #131a27;
-    --border: #1c2536;
+    --bg: #05080f;
+    --surface: #0b101a;
+    --surface2: #111827;
+    --border: #1a2332;
     --text: #e8eef7;
-    --muted: #7b879c;
+    --muted: #748094;
     --accent: #3b82f6;
-    --accent2: #60a5fa;
+    --accent-glow: rgba(59,130,246,0.35);
     --danger: #ef4444;
     --success: #22c55e;
     --radius: 18px;
@@ -29,34 +29,37 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
     border-bottom: 1px solid var(--border);
-    background: rgba(7,11,18,0.88);
-    backdrop-filter: blur(18px);
+    background: rgba(5,8,15,0.9);
+    backdrop-filter: blur(20px);
   }
   .logo { text-align: center; }
-  .logo h1 { font-size: 15px; letter-spacing: 6px; font-weight: 500; }
-  #status { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .logo h1 { font-size: 15px; letter-spacing: 7px; font-weight: 500; }
+  #status { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+  .dot.off { background: var(--muted); box-shadow: none; }
   #menuBtn { background: none; border: 0; color: var(--muted); font-size: 22px; padding: 6px 8px; }
 
   #chat {
-    flex: 1; overflow-y: auto; padding: 18px 14px 10px;
-    display: flex; flex-direction: column; gap: 14px;
+    flex: 1; overflow-y: auto; padding: 18px 14px 12px;
+    display: flex; flex-direction: column; gap: 15px;
     -webkit-overflow-scrolling: touch;
   }
 
-  .msg-row { display: flex; gap: 10px; max-width: 88%; }
+  .msg-row { display: flex; gap: 10px; max-width: 87%; }
   .msg-row.eu { align-self: flex-end; flex-direction: row-reverse; }
   .msg-row.jarvis { align-self: flex-start; }
 
   .avatar {
-    width: 30px; height: 30px; border-radius: 50%;
+    width: 32px; height: 32px; border-radius: 50%;
     background: linear-gradient(135deg, #1e3a8a, #3b82f6);
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 600; color: white; flex-shrink: 0; margin-top: 2px;
+    font-size: 13px; font-weight: 600; color: white; flex-shrink: 0;
+    box-shadow: 0 0 12px var(--accent-glow);
   }
 
   .bubble {
-    padding: 11px 15px; border-radius: var(--radius);
-    font-size: 15.2px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word;
+    padding: 12px 16px; border-radius: var(--radius);
+    font-size: 15.3px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word;
   }
   .eu .bubble {
     background: linear-gradient(135deg, #1d4ed8, #3b82f6);
@@ -68,12 +71,12 @@
   }
   .sistema { align-self: center; color: var(--danger); font-size: 12.5px; text-align: center; }
 
-  .digitando .bubble { color: var(--muted); min-width: 46px; }
+  .digitando .bubble { color: var(--muted); min-width: 50px; }
   .dots span { animation: blink 1.4s infinite both; }
   .dots span:nth-child(2) { animation-delay: .2s; }
   .dots span:nth-child(3) { animation-delay: .4s; }
   @keyframes blink {
-    0%,80%,100% { opacity: .25; }
+    0%, 80%, 100% { opacity: .25; }
     40% { opacity: 1; }
   }
 
@@ -84,50 +87,54 @@
 
   #barra {
     display: flex; align-items: center; gap: 8px;
-    padding: 10px 12px calc(env(safe-area-inset-bottom) + 12px);
+    padding: 11px 12px calc(env(safe-area-inset-bottom) + 12px);
     border-top: 1px solid var(--border); background: var(--bg);
   }
   #entrada {
     flex: 1; background: var(--surface); border: 1px solid var(--border);
-    color: var(--text); border-radius: 24px; padding: 12px 16px;
-    font-size: 15.5px; outline: none;
+    color: var(--text); border-radius: 24px; padding: 13px 17px;
+    font-size: 15.5px; outline: none; transition: border-color .2s;
   }
-  #entrada:focus { border-color: var(--accent); }
+  #entrada:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
   #enviar, #parar { background: none; border: 0; font-size: 21px; padding: 5px 7px; }
   #enviar { color: var(--accent); }
   #parar { color: var(--danger); display: none; }
 
   #mic {
-    width: 52px; height: 52px; border-radius: 50%; border: 0;
-    background: var(--accent); color: white; font-size: 21px;
+    width: 54px; height: 54px; border-radius: 50%; border: 0;
+    background: var(--accent); color: white; font-size: 22px;
     flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 18px var(--accent-glow);
+    transition: all .2s;
   }
   #mic.ativo {
     background: var(--danger);
+    box-shadow: 0 0 0 0 rgba(239,68,68,0.5);
     animation: pulse 1.5s infinite;
   }
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(239,68,68,.5); }
-    70% { box-shadow: 0 0 0 13px rgba(239,68,68,0); }
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+    70% { box-shadow: 0 0 0 16px rgba(239,68,68,0); }
     100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
   }
 
   #menu {
-    position: fixed; top: 0; right: 0; bottom: 0; width: 82%; max-width: 320px;
+    position: fixed; top: 0; right: 0; bottom: 0; width: 84%; max-width: 330px;
     background: var(--surface); border-left: 1px solid var(--border);
-    transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
-    padding: calc(env(safe-area-inset-top) + 22px) 16px 24px; z-index: 40; overflow-y: auto;
+    transform: translateX(100%); transition: transform .3s cubic-bezier(.4,0,.2,1);
+    padding: calc(env(safe-area-inset-top) + 22px) 16px 30px; z-index: 50; overflow-y: auto;
   }
   #menu.aberto { transform: translateX(0); }
-  #fundo { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 35; }
+  #fundo { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; z-index: 40; }
   #fundo.aberto { display: block; }
-  #menu h2 { font-size: 11px; color: var(--muted); letter-spacing: 1.4px; margin: 18px 0 10px; text-transform: uppercase; }
+  #menu h2 { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; margin: 20px 0 10px; text-transform: uppercase; }
   #menu h2:first-child { margin-top: 0; }
   #menu button {
     display: block; width: 100%; text-align: left;
-    background: var(--surface2); color: var(--text); border: 0; border-radius: 11px;
+    background: var(--surface2); color: var(--text); border: 0; border-radius: 12px;
     padding: 13px 15px; margin-bottom: 7px; font-size: 14.5px;
   }
+  #menu button:active { background: #1a2332; }
 </style>
 </head>
 <body>
@@ -135,7 +142,7 @@
   <div style="width:40px"></div>
   <div class="logo">
     <h1>JARVIS</h1>
-    <div id="status">Toque para acordar</div>
+    <div id="status"><span class="dot off" id="statusDot"></span> <span id="statusText">Toque para acordar</span></div>
   </div>
   <button id="menuBtn" onclick="abrirMenu()">☰</button>
 </header>
@@ -144,7 +151,7 @@
 <div id="lista"></div>
 
 <div id="barra">
-  <input id="entrada" placeholder="Fale ou digite..." enterkeyhint="send">
+  <input id="entrada" placeholder="Fale ou digite um comando..." enterkeyhint="send">
   <button id="enviar" onclick="enviarTexto()">➤</button>
   <button id="parar" onclick="pararFala()">⏹</button>
   <button id="mic" onclick="alternarMic()">🎙</button>
@@ -155,21 +162,26 @@
   <h2>Sistema</h2>
   <button onclick="fecharMenu();configurar()">Configurar chave Groq</button>
   <button id="bConv" onclick="fecharMenu();alternarConversa()">Modo conversa: desligado</button>
-  <button id="bCur" onclick="fecharMenu();alternarCuriosidades()">Curiosidades: desligado</button>
   <button id="bGenio" onclick="fecharMenu();alternarGenio()">Modo gênio: desligado</button>
+  <button id="bCur" onclick="fecharMenu();alternarCuriosidades()">Curiosidades: desligado</button>
   <button id="bVoz" onclick="trocarVoz()">Voz: automática</button>
+
+  <h2>Produtividade</h2>
+  <button onclick="fecharMenu();iniciarPomodoro()">Iniciar Pomodoro (25min)</button>
+  <button onclick="fecharMenu();resumoDoDia()">Resumo do dia</button>
+  <button onclick="fecharMenu();listarTarefas()">Tarefas</button>
+  <button onclick="fecharMenu();listarNotas()">Notas</button>
+  <button onclick="fecharMenu();listarLembretes()">Lembretes</button>
 
   <h2>Informação</h2>
   <button onclick="fecharMenu();tempo()">Clima</button>
+  <button onclick="fecharMenu();cotacao()">Dólar / Euro</button>
   <button onclick="fecharMenu();noticias()">Manchetes</button>
   <button onclick="fecharMenu();curiosidade()">Curiosidade</button>
-  <button onclick="fecharMenu();cotacao()">Dólar / Euro</button>
 
-  <h2>Produtividade</h2>
-  <button onclick="fecharMenu();listarNotas()">Minhas notas</button>
-  <button onclick="fecharMenu();listarTarefas()">Minhas tarefas</button>
-  <button onclick="fecharMenu();listarLembretes()">Lembretes</button>
+  <h2>Outros</h2>
   <button onclick="fecharMenu();limparChat()">Limpar conversa</button>
+  <button onclick="fecharMenu();resetarTudo()">Resetar tudo</button>
 </div>
 
 <script>
@@ -178,10 +190,10 @@ const $ = id => document.getElementById(id);
 const MODELOS = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 const MODELOS_BUSCA = ["groq/compound", "groq/compound-mini"];
 
-let PERSONA = `Você é Jarvis, um assistente pessoal de alto nível com personalidade forte.
-Fale sempre em português brasileiro natural, fluido e inteligente.
-Estilo: direto, calmo, com humor seco e ironia leve (muito próximo do Grok).
-Respostas curtas por padrão (1 a 3 frases), pois serão faladas em voz alta.
+let PERSONA = `Você é Jarvis, um assistente pessoal de elite com personalidade forte e inteligência elevada.
+Fale sempre em português brasileiro natural e fluido.
+Estilo: direto, calmo, inteligente, com humor seco e ironia leve (muito próximo do Grok).
+Respostas curtas por padrão (1-3 frases) porque serão faladas em voz alta.
 Nunca use listas, markdown, asteriscos, emojis ou links.
 Trate o usuário de forma natural (Victor ou senhor).
 Seja útil, honesto e ocasionalmente provocativo.`;
@@ -196,11 +208,14 @@ let falando = false;
 let modoGenio = false;
 let rec = null;
 let timerCuriosidade = null;
+let pomodoroTimer = null;
+let taxaFala = 1.06;
 
 let lembretes = JSON.parse(localStorage.getItem("lembretes") || "[]");
 let memoria = JSON.parse(localStorage.getItem("memoria") || "[]");
 let notas = JSON.parse(localStorage.getItem("notas") || "[]");
 let tarefas = JSON.parse(localStorage.getItem("tarefas") || "[]");
+let nomeUsuario = localStorage.getItem("nomeUsuario") || "Victor";
 
 function carregarVozes() {
   vozes = speechSynthesis.getVoices().filter(v => v.lang.startsWith("pt"));
@@ -221,25 +236,25 @@ function trocarVoz() {
   falar("Voz alterada.");
 }
 
-function status(t) { $("status").textContent = t; }
+function setStatus(texto, online = true) {
+  $("statusText").textContent = texto;
+  $("statusDot").className = "dot" + (online ? "" : " off");
+}
 
 function adicionar(tipo, texto, isTyping = false) {
   const row = document.createElement("div");
   row.className = "msg-row " + tipo;
-
   if (tipo === "jarvis") {
     const av = document.createElement("div");
     av.className = "avatar";
     av.textContent = "J";
     row.appendChild(av);
   }
-
   const bubble = document.createElement("div");
   bubble.className = "bubble" + (isTyping ? " digitando" : "");
   if (isTyping) bubble.innerHTML = '<span class="dots"><span>.</span><span>.</span><span>.</span></span>';
   else bubble.textContent = texto;
   row.appendChild(bubble);
-
   $("chat").appendChild(row);
   $("chat").scrollTop = $("chat").scrollHeight;
   return row;
@@ -255,7 +270,7 @@ function erroTela(t) {
 function limparChat() {
   $("chat").innerHTML = "";
   historico = [];
-  adicionar("jarvis", "Conversa limpa.");
+  adicionar("jarvis", "Conversa limpa. Sistemas prontos.");
 }
 
 function abrirMenu() { $("menu").classList.add("aberto"); $("fundo").classList.add("aberto"); }
@@ -275,21 +290,21 @@ function falar(t, depois) {
   speechSynthesis.cancel();
   falando = true;
   $("parar").style.display = "inline";
-  status("Falando...");
+  setStatus("Falando...");
 
   const utt = new SpeechSynthesisUtterance(t);
   utt.lang = "pt-BR";
-  utt.rate = modoGenio ? 1.02 : 1.07;
-  utt.pitch = 0.94;
+  utt.rate = taxaFala;
+  utt.pitch = 0.93;
   const v = vozAtual();
   if (v) utt.voice = v;
 
   utt.onend = utt.onerror = () => {
     falando = false;
     $("parar").style.display = "none";
-    status("Online");
+    setStatus("Online");
     if (depois) depois();
-    else if (conversando) setTimeout(ouvir, 420);
+    else if (conversando) setTimeout(ouvir, 400);
   };
   speechSynthesis.speak(utt);
 }
@@ -298,7 +313,7 @@ function pararFala() {
   speechSynthesis.cancel();
   falando = false;
   $("parar").style.display = "none";
-  status("Online");
+  setStatus("Online");
   if (conversando) setTimeout(ouvir, 280);
 }
 
@@ -306,7 +321,7 @@ function configurar() {
   const c = prompt("Cole sua chave da Groq:");
   if (c?.trim()) {
     localStorage.setItem("chave_groq", c.trim());
-    falar("Chave salva. Estou no máximo da capacidade.");
+    falar("Chave salva. Estou operando em capacidade máxima.");
   }
 }
 
@@ -318,7 +333,7 @@ function alternarMic() {
     try { rec.abort(); } catch(e) {}
     reconhecendo = false;
     marcarMic(false);
-    status("Online");
+    setStatus("Online");
     return;
   }
   speechSynthesis.cancel();
@@ -329,7 +344,7 @@ function alternarMic() {
 
 function ouvir() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return falar("Reconhecimento de voz não disponível neste navegador.");
+  if (!SR) return falar("Reconhecimento de voz indisponível neste navegador.");
 
   if (reconhecendo || falando) return;
 
@@ -338,7 +353,7 @@ function ouvir() {
   rec.interimResults = false;
   reconhecendo = true;
   marcarMic(true);
-  status("Ouvindo...");
+  setStatus("Ouvindo...");
 
   let ouviu = false;
   rec.onresult = e => {
@@ -354,8 +369,8 @@ function ouvir() {
     reconhecendo = false;
     marcarMic(false);
     if (!ouviu) {
-      status("Online");
-      if (conversando && !falando) setTimeout(ouvir, 750);
+      setStatus("Online");
+      if (conversando && !falando) setTimeout(ouvir, 700);
     }
   };
   try { rec.start(); } catch(e) { reconhecendo = false; marcarMic(false); }
@@ -375,13 +390,13 @@ function alternarConversa() {
   conversando = !conversando;
   $("bConv").textContent = "Modo conversa: " + (conversando ? "ligado" : "desligado");
   if (conversando) { if (!acordou) acordar(); ouvir(); }
-  else { speechSynthesis.cancel(); status("Online"); }
+  else { speechSynthesis.cancel(); setStatus("Online"); }
 }
 
 function alternarGenio() {
   modoGenio = !modoGenio;
   $("bGenio").textContent = "Modo gênio: " + (modoGenio ? "ligado" : "desligado");
-  falar(modoGenio ? "Modo gênio ativado. Vou pensar com mais profundidade." : "Modo gênio desativado.");
+  falar(modoGenio ? "Modo gênio ativado. Vou raciocinar com mais profundidade." : "Modo gênio desativado.");
 }
 
 function normaliza(s) {
@@ -406,7 +421,6 @@ function ordemTempo(p) {
   return null;
 }
 
-// ===== PERSISTÊNCIA =====
 function salvar(chave, dados) { localStorage.setItem(chave, JSON.stringify(dados)); }
 
 function mostrarLista() {
@@ -434,39 +448,102 @@ setInterval(() => {
 }, 4000);
 mostrarLista();
 
-// ===== NOTAS =====
+// ===== NOTAS & TAREFAS =====
 function listarNotas() {
-  if (!notas.length) return falar("Você ainda não tem notas salvas.");
-  falar("Suas notas: " + notas.map((n,i) => (i+1) + ". " + n).join(". "));
+  if (!notas.length) return falar("Nenhuma nota salva.");
+  falar("Notas: " + notas.map((n,i) => (i+1) + ". " + n).join(". "));
 }
-
-// ===== TAREFAS =====
 function listarTarefas() {
-  if (!tarefas.length) return falar("Nenhuma tarefa na lista.");
   const pendentes = tarefas.filter(t => !t.feita);
-  if (!pendentes.length) return falar("Todas as tarefas estão concluídas.");
-  falar("Tarefas pendentes: " + pendentes.map((t,i) => (i+1) + ". " + t.texto).join(". "));
+  if (!pendentes.length) return falar("Nenhuma tarefa pendente.");
+  falar("Tarefas: " + pendentes.map((t,i) => (i+1) + ". " + t.texto).join(". "));
 }
 
 // ===== COTAÇÃO =====
 async function cotacao() {
-  status("Buscando cotações...");
+  setStatus("Buscando cotações...");
   try {
     const r = await fetch("https://api.frankfurter.app/latest?from=USD&to=BRL,EUR");
     const d = await r.json();
     const dolar = d.rates.BRL.toFixed(2);
     const euro = (d.rates.BRL / d.rates.EUR).toFixed(2);
-    falar(`Dólar está em ${dolar} reais. Euro em aproximadamente ${euro} reais.`);
-  } catch(e) {
-    falar("Não consegui pegar as cotações agora.");
+    falar(`Dólar: ${dolar} reais. Euro: aproximadamente ${euro} reais.`);
+  } catch(e) { falar("Não consegui obter as cotações."); }
+}
+
+// ===== POMODORO =====
+function iniciarPomodoro() {
+  if (pomodoroTimer) {
+    clearTimeout(pomodoroTimer);
+    pomodoroTimer = null;
+    return falar("Pomodoro cancelado.");
   }
+  falar("Pomodoro de 25 minutos iniciado. Foco total.");
+  pomodoroTimer = setTimeout(() => {
+    pomodoroTimer = null;
+    falar("Pomodoro finalizado. Hora de uma pausa de 5 minutos.");
+  }, 25 * 60 * 1000);
+}
+
+// ===== RESUMO DO DIA =====
+function resumoDoDia() {
+  const pendentes = tarefas.filter(t => !t.feita);
+  const futuros = lembretes.filter(l => l.quando > Date.now());
+  let txt = "";
+  if (pendentes.length) txt += "Você tem " + pendentes.length + " tarefa" + (pendentes.length > 1 ? "s" : "") + " pendente" + (pendentes.length > 1 ? "s" : "") + ". ";
+  if (futuros.length) txt += "E " + futuros.length + " lembrete" + (futuros.length > 1 ? "s" : "") + " para hoje. ";
+  if (!txt) txt = "Nenhuma tarefa ou lembrete pendente. Dia livre.";
+  falar(txt);
+}
+
+// ===== CONVERSOR DE UNIDADES =====
+function converterUnidades(fala) {
+  const p = normaliza(fala);
+  // km <-> milhas
+  let m = p.match(/(\d+[.,]?\d*)\s*(km|quilometros?|quilômetros?)\s*(para|em)\s*(milhas?)/);
+  if (m) return falar((parseFloat(m[1].replace(",",".")) * 0.621371).toFixed(2) + " milhas.");
+  m = p.match(/(\d+[.,]?\d*)\s*(milhas?)\s*(para|em)\s*(km|quilometros?|quilômetros?)/);
+  if (m) return falar((parseFloat(m[1].replace(",",".")) * 1.60934).toFixed(2) + " quilômetros.");
+
+  // °C <-> °F
+  m = p.match(/(\d+[.,]?\d*)\s*(graus?\s*)?(celsius|c)\s*(para|em)\s*(fahrenheit|f)/);
+  if (m) return falar(((parseFloat(m[1].replace(",",".")) * 9/5) + 32).toFixed(1) + " graus Fahrenheit.");
+  m = p.match(/(\d+[.,]?\d*)\s*(graus?\s*)?(fahrenheit|f)\s*(para|em)\s*(celsius|c)/);
+  if (m) return falar(((parseFloat(m[1].replace(",",".")) - 32) * 5/9).toFixed(1) + " graus Celsius.");
+
+  // kg <-> libras
+  m = p.match(/(\d+[.,]?\d*)\s*(kg|quilos?)\s*(para|em)\s*(libras?|lb)/);
+  if (m) return falar((parseFloat(m[1].replace(",",".")) * 2.20462).toFixed(2) + " libras.");
+  m = p.match(/(\d+[.,]?\d*)\s*(libras?|lb)\s*(para|em)\s*(kg|quilos?)/);
+  if (m) return falar((parseFloat(m[1].replace(",",".")) / 2.20462).toFixed(2) + " quilos.");
+
+  return null;
+}
+
+// ===== HORÁRIO NO MUNDO =====
+const fusos = {
+  "nova york": -3, "new york": -3, "londres": 0, "london": 0, "paris": 1,
+  "toquio": 9, "tóquio": 9, "tokyo": 9, "dubai": 4, "sydney": 11,
+  "los angeles": -6, "chicago": -4, "moscow": 3, "moscou": 3, "pequim": 8, "beijing": 8
+};
+
+function horarioMundo(fala) {
+  const p = normaliza(fala);
+  for (const [cidade, offset] of Object.entries(fusos)) {
+    if (p.includes(cidade)) {
+      const agora = new Date();
+      const utc = agora.getTime() + (agora.getTimezoneOffset() * 60000);
+      const local = new Date(utc + (3600000 * offset));
+      return falar("Em " + cidade + " são " + local.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) + ".");
+    }
+  }
+  return null;
 }
 
 // ===== IA =====
 async function groq(mensagens, lista) {
   const chave = localStorage.getItem("chave_groq");
   if (!chave) throw new Error("sem chave");
-
   let erros = [];
   for (const modelo of (lista || MODELOS)) {
     try {
@@ -476,8 +553,8 @@ async function groq(mensagens, lista) {
         body: JSON.stringify({
           model: modelo,
           messages: mensagens,
-          temperature: modoGenio ? 0.55 : 0.72,
-          max_tokens: modoGenio ? 450 : 260
+          temperature: modoGenio ? 0.5 : 0.7,
+          max_tokens: modoGenio ? 500 : 280
         })
       });
       const d = await resp.json();
@@ -489,14 +566,14 @@ async function groq(mensagens, lista) {
 }
 
 function contexto() {
-  let extra = "";
-  if (memoria.length) extra += " Informações sobre o Victor: " + memoria.join("; ") + ".";
-  if (modoGenio) extra += " Modo gênio ativado: responda com mais profundidade e raciocínio, mas ainda de forma clara e falável.";
+  let extra = ` O nome do usuário é ${nomeUsuario}.`;
+  if (memoria.length) extra += " Informações sobre ele: " + memoria.join("; ") + ".";
+  if (modoGenio) extra += " Modo gênio ativo: responda com mais profundidade e clareza.";
   return PERSONA + extra + " Agora são " + new Date().toLocaleString("pt-BR") + ".";
 }
 
 async function perguntarIA(pergunta, comBusca = false) {
-  status(comBusca ? "Pesquisando..." : "Pensando...");
+  setStatus(comBusca ? "Pesquisando..." : "Pensando...");
   const espera = adicionar("jarvis", "", true);
   historico.push({ role: "user", content: pergunta });
   if (historico.length > 18) historico = historico.slice(-18);
@@ -505,7 +582,7 @@ async function perguntarIA(pergunta, comBusca = false) {
     let r;
     if (comBusca) {
       try {
-        r = await groq([{ role: "system", content: contexto() + " Use busca para dados atuais." }, ...historico], MODELOS_BUSCA);
+        r = await groq([{ role: "system", content: contexto() + " Use busca para informações atuais." }, ...historico], MODELOS_BUSCA);
       } catch(e) {
         r = await groq([{ role: "system", content: contexto() }, ...historico]);
       }
@@ -518,7 +595,7 @@ async function perguntarIA(pergunta, comBusca = false) {
   } catch(e) {
     espera.remove();
     historico.pop();
-    status("Online");
+    setStatus("Online");
     if (e.message === "sem chave") return falar("Preciso da chave da Groq. Configure no menu.");
     erroTela(e.message);
     falar("Tive um problema técnico.");
@@ -530,55 +607,70 @@ function precisaDeBusca(p) {
   return g.some(x => p.includes(x));
 }
 
-// ===== MOTOR DE COMANDOS =====
+// ===== MOTOR PRINCIPAL =====
 function responder(fala) {
   const p = normaliza(fala);
 
   // Sistema
   if (p.includes("papai chegou") || p.includes("cheguei")) return chegada();
-  if (p.includes("esqueca tudo") || p.includes("apague a memoria") || p.includes("apague a memória")) {
+  if (p.includes("esqueca tudo") || p.includes("apague a memoria")) {
     memoria = []; salvar("memoria", []); return falar("Memória limpa.");
   }
-  if (p.includes("o que voce lembra") || p.includes("o que você lembra") || p.includes("o que sabe sobre mim")) {
+  if (p.includes("o que voce lembra") || p.includes("o que você lembra")) {
     return falar(memoria.length ? "Eu lembro: " + memoria.join(". ") : "Ainda não guardei nada específico.");
   }
-  if (p.includes("quem e voce") || p.includes("quem é você") || p.includes("se apresente")) {
-    return falar("Sou o Jarvis. Assistente pessoal com personalidade e bastante poder de processamento.");
+  if (p.includes("quem e voce") || p.includes("quem é você")) {
+    return falar("Sou o Jarvis. Assistente pessoal de alta performance.");
   }
   if (p.includes("modo genio") || p.includes("modo gênio")) return alternarGenio();
+  if (p.includes("resumo do dia") || p.includes("o que eu tenho")) return resumoDoDia();
+
+  // Nome do usuário
+  let m = fala.match(/(?:meu nome é|me chamo|pode me chamar de)\s+([a-záàâãéèêíïóôõöúçñ\s]+)/i);
+  if (m) {
+    nomeUsuario = m[1].trim().split(" ")[0];
+    localStorage.setItem("nomeUsuario", nomeUsuario);
+    return falar(`Entendido. Vou te chamar de ${nomeUsuario}.`);
+  }
+
+  // Velocidade da voz
+  if (p.includes("falar mais rapido") || p.includes("falar mais rápido") || p.includes("mais rapido")) {
+    taxaFala = Math.min(1.35, taxaFala + 0.1);
+    return falar("Velocidade aumentada.");
+  }
+  if (p.includes("falar mais devagar") || p.includes("mais devagar") || p.includes("mais lento")) {
+    taxaFala = Math.max(0.8, taxaFala - 0.1);
+    return falar("Velocidade reduzida.");
+  }
+  if (p.includes("velocidade normal")) {
+    taxaFala = 1.06;
+    return falar("Velocidade padrão restaurada.");
+  }
 
   // Memória
-  let m = fala.match(/(?:lembre que|lembra que|anote que|guarde que|salva que)\s+(.+)/i);
+  m = fala.match(/(?:lembre que|lembra que|anote que|guarde que)\s+(.+)/i);
   if (m) {
     memoria.push(m[1].trim());
     salvar("memoria", memoria);
-    return falar("Anotado na memória.");
+    return falar("Anotado.");
   }
 
   // Notas
   if (p.startsWith("anote ") || p.startsWith("nota ")) {
     const texto = fala.replace(/^(anote|nota)\s+/i, "").trim();
-    if (texto) {
-      notas.push(texto);
-      salvar("notas", notas);
-      return falar("Nota salva.");
-    }
+    if (texto) { notas.push(texto); salvar("notas", notas); return falar("Nota salva."); }
   }
-  if (p.includes("minhas notas") || p.includes("ler notas") || p.includes("mostrar notas")) return listarNotas();
+  if (p.includes("minhas notas") || p.includes("ler notas")) return listarNotas();
   if (p.includes("apague as notas") || p.includes("limpar notas")) {
-    notas = []; salvar("notas", []); return falar("Todas as notas foram apagadas.");
+    notas = []; salvar("notas", []); return falar("Notas apagadas.");
   }
 
   // Tarefas
   if (p.startsWith("tarefa ") || p.startsWith("adicionar tarefa ") || p.startsWith("nova tarefa ")) {
     const texto = fala.replace(/^(tarefa|adicionar tarefa|nova tarefa)\s+/i, "").trim();
-    if (texto) {
-      tarefas.push({ texto, feita: false });
-      salvar("tarefas", tarefas);
-      return falar("Tarefa adicionada.");
-    }
+    if (texto) { tarefas.push({ texto, feita: false }); salvar("tarefas", tarefas); return falar("Tarefa adicionada."); }
   }
-  if (p.includes("minhas tarefas") || p.includes("lista de tarefas") || p.includes("tarefas pendentes")) return listarTarefas();
+  if (p.includes("minhas tarefas") || p.includes("lista de tarefas")) return listarTarefas();
   if (p.includes("concluir tarefa") || p.includes("marcar tarefa")) {
     const num = parseInt(p.match(/\d+/)?.[0]);
     const pendentes = tarefas.filter(t => !t.feita);
@@ -587,70 +679,75 @@ function responder(fala) {
       salvar("tarefas", tarefas);
       return falar("Tarefa concluída.");
     }
-    return falar("Não entendi qual tarefa. Diga o número.");
+    return falar("Diga o número da tarefa.");
   }
-  if (p.includes("limpar tarefas") || p.includes("apagar tarefas")) {
-    tarefas = []; salvar("tarefas", []); return falar("Lista de tarefas limpa.");
-  }
+  if (p.includes("limpar tarefas")) { tarefas = []; salvar("tarefas", []); return falar("Tarefas limpas."); }
 
   // Lembretes
   if (p.includes("me lembra") || p.includes("me lembre") || p.includes("lembrete") || p.includes("avise") || p.includes("me avisa")) {
     const quando = ordemTempo(p);
     if (quando) {
-      let texto = fala
-        .replace(/.*?(me lembra|me lembre|avise|me avisa|lembrete)/i, "")
-        .replace(/\b(em) \S+ (minutos?|horas?|segundos?)/i, "")
-        .replace(/\b(às?|as) \d{1,2}([:h ]\d{2})?( horas?)?/i, "")
-        .replace(/^\s*(de|que|para|pra)\s+/i, "").trim();
-      if (!texto) texto = "seu lembrete";
+      let texto = fala.replace(/.*?(me lembra|me lembre|avise|me avisa|lembrete)/i, "")
+                      .replace(/\b(em) \S+ (minutos?|horas?|segundos?)/i, "")
+                      .replace(/\b(às?|as) \d{1,2}([:h ]\d{2})?( horas?)?/i, "")
+                      .replace(/^\s*(de|que|para|pra)\s+/i, "").trim() || "seu lembrete";
       lembretes.push({ quando, texto });
       salvar("lembretes", lembretes);
       mostrarLista();
       const hora = new Date(quando).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
       return falar("Combinado. Te aviso às " + hora + ".");
     }
-    return falar("Não entendi o horário. Exemplo: me lembra em 10 minutos ou às 18 horas.");
+    return falar("Não entendi o horário. Exemplo: me lembra em 10 minutos.");
   }
-  if (p.includes("lembretes") || p.includes("meus lembretes")) return listarLembretes();
+  if (p.includes("lembretes")) return listarLembretes();
 
-  // Calculadora simples
+  // Calculadora
   if (p.includes("calcule") || p.includes("calcula") || p.includes("quanto é") || p.includes("quanto e")) {
     try {
       const expr = fala.replace(/.*(calcule|calcula|quanto é|quanto e)\s*/i, "")
-                       .replace(/x/g, "*").replace(/÷/g, "/").replace(/,/g, ".")
+                       .replace(/x/gi, "*").replace(/÷/g, "/").replace(/,/g, ".")
                        .replace(/[^0-9+\-*/().\s]/g, "");
       if (expr) {
         const resultado = Function('"use strict"; return (' + expr + ')')();
-        return falar("O resultado é " + resultado);
+        return falar("Resultado: " + resultado);
       }
     } catch(e) {}
   }
 
-  // Cotação
-  if (p.includes("dolar") || p.includes("dólar") || p.includes("euro") || p.includes("cotação") || p.includes("cotacao")) return cotacao();
+  // Conversor de unidades
+  const conv = converterUnidades(fala);
+  if (conv) return conv;
 
-  // Tempo / Data
+  // Horário no mundo
+  const mundo = horarioMundo(fala);
+  if (mundo) return mundo;
+
+  // Decisão aleatória
+  if (p.includes("jogue uma moeda") || p.includes("joga uma moeda") || p.includes("cara ou coroa")) {
+    return falar(Math.random() < 0.5 ? "Cara." : "Coroa.");
+  }
+  if (p.includes("escolha entre") || p.includes("escolhe entre")) {
+    const opcoes = fala.split(/entre/i)[1]?.split(/ ou | e /i).map(s => s.trim()).filter(Boolean);
+    if (opcoes && opcoes.length >= 2) {
+      return falar("Eu escolho: " + opcoes[Math.floor(Math.random() * opcoes.length)]);
+    }
+  }
+
+  // Cotação / Clima / etc
+  if (p.includes("dolar") || p.includes("dólar") || p.includes("euro") || p.includes("cotação")) return cotacao();
   if (p.includes("que horas") || p.includes("hora é")) return falar("São " + new Date().toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) + ".");
   if (p.includes("que dia") || p.includes("data de hoje")) return falar("Hoje é " + new Date().toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"}) + ".");
-  if (p.includes("tempo") || p.includes("clima") || p.includes("vai chover") || p.includes("previsão")) return tempo();
+  if (p.includes("tempo") || p.includes("clima") || p.includes("vai chover")) return tempo();
   if (p.includes("curiosidade")) return curiosidade();
   if (p.includes("manchetes") || p.includes("notícias") || p.includes("noticias")) return noticias();
-  if (p.includes("parar conversa") || p.includes("desligar modo conversa")) {
-    if (conversando) alternarConversa();
-    return falar("Modo conversa desativado.");
-  }
+  if (p.includes("pomodoro")) return iniciarPomodoro();
+  if (p.includes("parar conversa")) { if (conversando) alternarConversa(); return falar("Modo conversa desativado."); }
 
-  // Tradução rápida
-  if (p.includes("traduza") || p.includes("traduzir")) {
-    return perguntarIA("Traduza o seguinte de forma natural e curta: " + fala, false);
-  }
+  // Tradução e definição
+  if (p.includes("traduza") || p.includes("traduzir")) return perguntarIA("Traduza de forma natural e curta: " + fala);
+  if (p.includes("o que significa") || p.includes("defina") || p.includes("definição de")) return perguntarIA("Explique de forma clara e curta: " + fala);
 
-  // Definição
-  if (p.includes("o que significa") || p.includes("o que quer dizer") || p.includes("defina") || p.includes("definição de")) {
-    return perguntarIA("Explique de forma clara e curta: " + fala, false);
-  }
-
-  // Fallback para IA
+  // Fallback
   perguntarIA(fala, precisaDeBusca(p));
 }
 
@@ -669,22 +766,22 @@ function chegada() {
       o.stop(ctx.currentTime + i*0.18 + 0.17);
     });
   } catch(e) {}
-  setTimeout(() => falar("Bem-vindo de volta, Victor. Todos os sistemas no máximo."), 1600);
+  setTimeout(() => falar(`Bem-vindo de volta, ${nomeUsuario}. Todos os sistemas no máximo.`), 1600);
 }
 
 function tempo() {
-  status("Verificando clima...");
+  setStatus("Verificando clima...");
   navigator.geolocation.getCurrentPosition(async pos => {
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`;
       const d = await (await fetch(url)).json();
-      falar(`Agora ${Math.round(d.current.temperature_2m)} graus. Mínima ${Math.round(d.daily.temperature_2m_min[0])}, máxima ${Math.round(d.daily.temperature_2m_max[0])}. Chance de chuva: ${d.daily.precipitation_probability_max[0]}%.`);
+      falar(`Agora ${Math.round(d.current.temperature_2m)}°. Mínima ${Math.round(d.daily.temperature_2m_min[0])}, máxima ${Math.round(d.daily.temperature_2m_max[0])}. Chance de chuva: ${d.daily.precipitation_probability_max[0]}%.`);
     } catch(e) { falar("Não consegui acessar o clima."); }
-  }, () => falar("Preciso da localização para ver o clima."));
+  }, () => falar("Preciso da localização."));
 }
 
 async function noticias() {
-  status("Buscando manchetes...");
+  setStatus("Buscando manchetes...");
   try {
     const d = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://g1.globo.com/rss/g1/"))).json();
     falar("Manchetes: " + d.items.slice(0,3).map(i => i.title).join(". ") + ".");
@@ -692,7 +789,7 @@ async function noticias() {
 }
 
 async function curiosidade() {
-  status("Pensando...");
+  setStatus("Pensando...");
   try {
     const r = await groq([
       { role: "system", content: PERSONA },
@@ -700,7 +797,7 @@ async function curiosidade() {
     ]);
     falar(r, () => { if (conversando) ouvir(); });
   } catch(e) {
-    falar(e.message === "sem chave" ? "Falta a chave da Groq." : "Não consegui pensar em nada agora.");
+    falar(e.message === "sem chave" ? "Falta a chave da Groq." : "Não consegui pensar em nada.");
   }
 }
 
@@ -718,20 +815,30 @@ function alternarCuriosidades() {
   }
 }
 
+function resetarTudo() {
+  if (confirm("Isso apaga notas, tarefas, lembretes e memória. Confirma?")) {
+    localStorage.clear();
+    lembretes = []; notas = []; tarefas = []; memoria = [];
+    nomeUsuario = "Victor";
+    mostrarLista();
+    falar("Tudo resetado. Recomeçando do zero.");
+  }
+}
+
 function saudacao() {
   const h = new Date().getHours();
   const periodo = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-  falar(`${periodo}, Victor. Jarvis operando em capacidade máxima.`);
+  falar(`${periodo}, ${nomeUsuario}. Jarvis operando em capacidade máxima.`);
 }
 
 function acordar() {
   if (acordou) return;
   acordou = true;
-  status("Online");
+  setStatus("Online", true);
 }
 
 // Boot
-adicionar("jarvis", "Sistemas carregados. Toque na tela ou no microfone para começar.");
+adicionar("jarvis", "Sistemas carregados em modo Ultra. Toque na tela ou no microfone.");
 document.body.addEventListener("click", () => {
   if (!acordou) { acordar(); saudacao(); }
 }, { once: true });
