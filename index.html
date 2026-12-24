@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+body{background:#0d1117;color:#fff;font-family:sans-serif;text-align:center;padding:40px}
+button{font-size:22px;padding:20px;margin:10px;border-radius:40px;border:0;background:#2f81f7;color:#fff}
+</style>
+</head>
+<body>
+<h1>JARVIS</h1>
+<button onclick="ouvir()">Falar</button>
+<button onclick="preparar();tempo()">Tempo</button>
+<p id="texto">Toque em um botão</p>
+<script>
+let audio;
+function preparar(){
+  audio = audio || new AudioContext();
+  audio.resume();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+}
+function falar(t){
+  texto.textContent = t;
+  const f = new SpeechSynthesisUtterance(t);
+  f.lang = "pt-BR";
+  speechSynthesis.speak(f);
+}
+function ouvir(){
+  preparar();
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!R) return falar("Este navegador não consegue me deixar ouvir.");
+  const r = new R();
+  r.lang = "pt-BR";
+  r.onresult = e => responder(e.results[0][0].transcript.toLowerCase());
+  r.onerror = () => falar("Não consegui ouvir.");
+  r.start();
+  texto.textContent = "Ouvindo...";
+}
+function responder(p){
+  if(p.includes("tempo")) tempo();
+  else if(p.includes("cheg")) chegada();
+  else falar("Ainda não sei fazer isso, senhor.");
+}
+function chegada(){
+  [262,330,392,523].forEach((nota,i)=>{
+    const o = audio.createOscillator();
+    o.frequency.value = nota;
+    o.connect(audio.destination);
+    o.start(audio.currentTime + i*0.2);
+    o.stop(audio.currentTime + i*0.2 + 0.18);
+  });
+  falar("Bem-vindo de volta, senhor.");
+}
+function tempo(){
+  texto.textContent = "Buscando...";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const u = "https://api.open-meteo.com/v1/forecast?latitude=" + pos.coords.latitude +
+        "&longitude=" + pos.coords.longitude +
+        "&current=temperature_2m&daily=temperature_2m_max,precipitation_probability_max&timezone=auto";
+      const d = await (await fetch(u)).json();
+      falar("Agora faz " + Math.round(d.current.temperature_2m) + " graus. A máxima é " +
+        Math.round(d.daily.temperature_2m_max[0]) + " e a chance de chuva é de " +
+        d.daily.precipitation_probability_max[0] + " por cento.");
+    }catch(e){ falar("Não consegui ver o tempo."); }
+  }, ()=>falar("Preciso da sua localização."));
+}
+</script>
+</body>
+</html>
