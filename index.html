@@ -5,54 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis</title>
 <style>
-body{background:#0d1117;color:#fff;font-family:sans-serif;text-align:center;padding:40px}
-button{font-size:22px;padding:20px;margin:10px;border-radius:40px;border:0;background:#2f81f7;color:#fff}
+body{background:#0d1117;color:#fff;font-family:sans-serif;text-align:center;padding:30px}
+button{font-size:20px;padding:16px 24px;margin:8px;border-radius:40px;border:0;background:#2f81f7;color:#fff}
+#texto{margin-top:24px;font-size:18px;line-height:1.4}
+.pequeno{font-size:14px;background:#30363d}
 </style>
 </head>
 <body>
 <h1>JARVIS</h1>
 <button onclick="ouvir()">Falar</button>
-<button onclick="preparar();tempo()">Tempo</button>
-<p id="texto">Toque em um botão</p>
+<button onclick="tempo()">Tempo</button>
+<br>
+<button class="pequeno" onclick="configurar()">Configurar chave</button>
+<p id="texto">Toque em qualquer lugar para eu acordar.</p>
 <script>
-let audio;
-function preparar(){
-  audio = audio || new AudioContext();
-  audio.resume();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+let historico = [];
+let acordou = false;
+let vozEscolhida = null;
+
+function escolherVoz(){
+  const vozes = speechSynthesis.getVoices().filter(v => v.lang.startsWith("pt"));
+  vozEscolhida = vozes.find(v => v.name.includes("Luciana")) || vozes[0] || null;
 }
-function falar(t){
+speechSynthesis.onvoiceschanged = escolherVoz;
+escolherVoz();
+
+function falar(t, depois){
   texto.textContent = t;
+  speechSynthesis.cancel();
   const f = new SpeechSynthesisUtterance(t);
   f.lang = "pt-BR";
+  f.rate = 1.0;
+  f.pitch = 0.9;
+  if(vozEscolhida) f.voice = vozEscolhida;
+  if(depois) f.onend = depois;
   speechSynthesis.speak(f);
 }
+
+function configurar(){
+  const c = prompt("Cole aqui a sua chave do Gemini:");
+  if(c){
+    localStorage.setItem("chave", c.trim());
+    falar("Chave guardada, senhor.");
+  }
+}
+
 function ouvir(){
-  preparar();
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R) return falar("Este navegador não consegue me deixar ouvir.");
+  if(!R) return falar("Este navegador não me deixa ouvir.");
   const r = new R();
   r.lang = "pt-BR";
-  r.onresult = e => responder(e.results[0][0].transcript.toLowerCase());
+  r.onresult = e => responder(e.results[0][0].transcript);
   r.onerror = () => falar("Não consegui ouvir.");
   r.start();
   texto.textContent = "Ouvindo...";
 }
-function responder(p){
-  if(p.includes("tempo")) tempo();
-  else if(p.includes("cheg")) chegada();
-  else falar("Ainda não sei fazer isso, senhor.");
+
+async function responder(pergunta){
+  texto.textContent = "Pensando...";
+  const chave = localStorage.getItem("chave");
+  if(!chave) return falar("Preciso da sua chave. Toque em Configurar chave.");
+  historico.push({role:"user", parts:[{text:pergunta}]});
+  try{
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + chave;
+    const corpo = {
+      systemInstruction:{parts:[{text:"Você é o Jarvis, assistente pessoal do Victor, como o do Tony Stark. Fale em português do Brasil, de forma educada, direta e com um toque de humor. Respostas curtas, de uma a três frases, pois serão ditas em voz alta. Chame o Victor de senhor às vezes."}]},
+      contents: historico
+    };
+    const resp = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+    const d = await resp.json();
+    const resposta = d.candidates[0].content.parts[0].text;
+    historico.push({role:"model", parts:[{text:resposta}]});
+    falar(resposta);
+  }catch(e){
+    falar("Não consegui falar com o Gemini. Confira a chave.");
+  }
 }
-function chegada(){
-  [262,330,392,523].forEach((nota,i)=>{
-    const o = audio.createOscillator();
-    o.frequency.value = nota;
-    o.connect(audio.destination);
-    o.start(audio.currentTime + i*0.2);
-    o.stop(audio.currentTime + i*0.2 + 0.18);
-  });
-  falar("Bem-vindo de volta, senhor.");
-}
+
 function tempo(){
   texto.textContent = "Buscando...";
   navigator.geolocation.getCurrentPosition(async pos=>{
@@ -67,6 +96,19 @@ function tempo(){
     }catch(e){ falar("Não consegui ver o tempo."); }
   }, ()=>falar("Preciso da sua localização."));
 }
+
+function saudacao(){
+  const h = new Date().getHours();
+  const p = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  falar(p + ", senhor. Jarvis às suas ordens.");
+}
+
+document.body.addEventListener("click", ()=>{
+  if(!acordou){
+    acordou = true;
+    saudacao();
+  }
+}, {once:true});
 </script>
 </body>
 </html>
